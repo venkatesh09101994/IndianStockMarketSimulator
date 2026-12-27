@@ -6,16 +6,24 @@ import api from '../api/client';
 export const Insights: React.FC = () => {
   const navigate = useNavigate();
   const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchInsights = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get('/insights');
+      setData(res.data);
+    } catch (e: any) {
+      console.error(e);
+      setError(e?.response?.data?.detail || 'Could not load market insights.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchInsights = async () => {
-      try {
-        const res = await api.get('/insights');
-        setData(res.data);
-      } catch (e) {
-        console.error(e);
-      }
-    };
     fetchInsights();
   }, []);
 
@@ -34,6 +42,23 @@ export const Insights: React.FC = () => {
         </span>
       </div>
 
+      {error && (
+        <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center justify-between gap-3">
+          <span>{error}</span>
+          <button
+            onClick={() => fetchInsights()}
+            className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+      {loading && !data && (
+        <div className="bg-white rounded-3xl p-8 border border-slate-200/80 text-center text-xs text-slate-400">
+          Loading market insights…
+        </div>
+      )}
+
       {/* Two columns: Top Gainers & Top Losers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Gainers */}
@@ -42,6 +67,9 @@ export const Insights: React.FC = () => {
             <TrendingUp className="w-4 h-4 text-emerald-500" /> Top Gainers
           </h3>
           <div className="divide-y divide-slate-100 text-xs">
+            {!loading && data && (data.gainers || []).length === 0 && (
+              <p className="py-4 text-slate-400">No gainers available right now.</p>
+            )}
             {(data?.gainers || []).slice(0, 6).map((g: any) => (
               <div
                 key={g.symbol}
@@ -67,6 +95,9 @@ export const Insights: React.FC = () => {
             <TrendingDown className="w-4 h-4 text-rose-500" /> Top Losers
           </h3>
           <div className="divide-y divide-slate-100 text-xs">
+            {!loading && data && (data.losers || []).length === 0 && (
+              <p className="py-4 text-slate-400">No losers available right now.</p>
+            )}
             {(data?.losers || []).slice(0, 6).map((l: any) => (
               <div
                 key={l.symbol}

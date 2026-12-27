@@ -1,0 +1,27 @@
+---
+description: Project memory graph and engineering invariants
+alwaysApply: true
+---
+
+# Project context
+
+Read `AGENTS.md` first. For task-specific context open only the relevant file in
+`docs/memory-graph/` (01-system, 02-backend, 03-data-model, 04-api, 05-frontend,
+06-runtime-rules, 07-ai, 08-ops, 09-conventions, 10-change-map).
+`docs/memory-graph/graph.json` maps files and imports.
+
+# Invariants
+
+- Money/prices are integer paise in the backend and DB; rupees only at the boundary.
+- Every fill goes through `execution_service.execute_order` in one transaction.
+- Only `backend/app/providers/` imports yfinance.
+- Every user-owned query filters by `user_id`.
+- `wallet_transactions` and `trades` are append-only.
+- Timestamps stored UTC; market hours evaluated in IST.
+- No synthetic price history.
+
+# Workflow
+
+Run `python scripts/build_memory_graph.py` after adding/removing modules, endpoints,
+tables, routes or jobs. Definition of done: backend tests + ruff clean; frontend lint +
+build clean.

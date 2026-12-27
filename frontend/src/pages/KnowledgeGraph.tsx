@@ -36,6 +36,7 @@ export const KnowledgeGraph: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [graph, setGraph] = useState<Graph | null>(KG_CACHE.graph);
   const [loading, setLoading] = useState(!KG_CACHE.graph);
+  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(KG_CACHE.selected);
   const [hovered, setHovered] = useState<string | null>(null);
   const [filterSector, setFilterSector] = useState<string>(KG_CACHE.filterSector);
@@ -92,8 +93,10 @@ export const KnowledgeGraph: React.FC = () => {
         const pos = makeInitialPositions(g);
         positionsRef.current = pos;
         KG_CACHE.positions = { ...pos };
+        setError(null);
       } catch (e) {
         console.error(e);
+        setError('Could not load the knowledge graph.');
       } finally {
         setLoading(false);
       }
@@ -375,7 +378,7 @@ export const KnowledgeGraph: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-6 text-white">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white">Knowledge Graph</h1>
@@ -409,6 +412,18 @@ export const KnowledgeGraph: React.FC = () => {
         <div className="bg-slate-800/40 border border-slate-700/50 rounded-xl p-12 text-center text-slate-400">
           <div className="w-8 h-8 border-3 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           Loading graph…
+        </div>
+      )}
+
+      {!loading && !graph && (
+        <div role="alert" className="bg-slate-800/40 border border-rose-500/40 rounded-xl p-10 text-center text-slate-300">
+          <p className="text-sm font-semibold mb-3">{error || 'No knowledge graph data is available yet.'}</p>
+          <button
+            onClick={rebuildGraph}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs rounded-lg font-semibold"
+          >
+            Try building the graph
+          </button>
         </div>
       )}
 

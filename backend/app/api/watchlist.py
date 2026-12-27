@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_db, get_current_user
 from app.models.user import User
 from app.models.stock import Stock
@@ -15,7 +15,9 @@ router = APIRouter(prefix='/watchlist', tags=['Watchlist'])
 
 @router.get('', response_model=List[WatchlistItemOut])
 def get_watchlist(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    items = db.query(WatchlistItem).filter(WatchlistItem.user_id == current_user.id).all()
+    items = db.query(WatchlistItem).options(
+        joinedload(WatchlistItem.stock).joinedload(Stock.quote)
+    ).filter(WatchlistItem.user_id == current_user.id).all()
     results = []
     for it in items:
         s = it.stock

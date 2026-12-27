@@ -6,6 +6,7 @@ import {
   BookmarkCheck,
   ArrowUpRight,
   ArrowDownRight,
+  AlertCircle,
   Clock,
 } from 'lucide-react';
 import api from '../api/client';
@@ -60,6 +61,8 @@ export const StockDetail: React.FC = () => {
   const navigate = useNavigate();
 
   const [stock, setStock] = useState<StockData | null>(null);
+  const [stockLoading, setStockLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [candles, setCandles] = useState<CandleData[]>([]);
   const [historyLoading, setHistoryLoading] = useState<boolean>(false);
   const [selectedRange, setSelectedRange] = useState<string>('1M');
@@ -80,6 +83,8 @@ export const StockDetail: React.FC = () => {
     setStock(null);
     setCandles([]);
     setInWatchlist(false);
+    setLoadError(null);
+    setStockLoading(true);
 
     const loadStock = async () => {
       try {
@@ -88,9 +93,15 @@ export const StockDetail: React.FC = () => {
         if (res.data) {
           setStock(res.data);
           setInWatchlist(!!res.data.in_watchlist);
+          setLoadError(null);
         }
-      } catch (e) {
-        if (!cancelled) console.error('Failed to load stock details:', e);
+      } catch (e: any) {
+        if (!cancelled) {
+          console.error('Failed to load stock details:', e);
+          setLoadError(e?.response?.data?.detail || 'Could not load this stock.');
+        }
+      } finally {
+        if (!cancelled) setStockLoading(false);
       }
     };
 
@@ -143,14 +154,19 @@ export const StockDetail: React.FC = () => {
 
   const refreshStock = async () => {
     const requested = activeSymbol;
+    setStockLoading(true);
     try {
       const res = await api.get(`/stocks/${requested}`);
       if (res.data) {
         setStock(res.data);
         setInWatchlist(!!res.data.in_watchlist);
+        setLoadError(null);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to refresh stock details:', e);
+      setLoadError(e?.response?.data?.detail || 'Could not load this stock.');
+    } finally {
+      setStockLoading(false);
     }
   };
 
@@ -171,6 +187,7 @@ export const StockDetail: React.FC = () => {
 
   const handleOpenOrder = (side: 'BUY' | 'SELL') => {
     // No login required in single-user mode
+    if (!stock?.quote?.price) return;
     setOrderSide(side);
     setOrderModalOpen(true);
   };
@@ -178,6 +195,7 @@ export const StockDetail: React.FC = () => {
   const companyName = stock?.company_name || activeSymbol;
   const quote = stock?.quote;
   const currentPrice = quote?.price || 0;
+  const hasQuote = currentPrice > 0;
   const dayChange = quote?.day_change || 0;
   const dayChangePct = quote?.day_change_pct || 0;
 
@@ -196,6 +214,21 @@ export const StockDetail: React.FC = () => {
           Overview / Stocks / {activeSymbol}
         </span>
       </div>
+
+      {loadError && (
+        <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            {loadError}
+          </span>
+          <button
+            onClick={refreshStock}
+            className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* 1. Header Card - Dynamic to the current Indian stock */}
       <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -216,15 +249,21 @@ export const StockDetail: React.FC = () => {
 
             <div className="flex items-baseline gap-2 mt-2">
               <span className="text-2xl font-black text-slate-900">
-                ₹{currentPrice.toFixed(2)}
+                {stockLoading && !hasQuote ? '…' : hasQuote ? `₹${currentPrice.toFixed(2)}` : '—'}
               </span>
-              <span
-                className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                  dayChangePct >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
-                }`}
-              >
-                {dayChange >= 0 ? '+' : ''}{dayChange.toFixed(2)} ({dayChangePct >= 0 ? '+' : ''}{dayChangePct.toFixed(2)}%)
-              </span>
+              {hasQuote ? (
+                <span
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    dayChangePct >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                  }`}
+                >
+                  {dayChange >= 0 ? '+' : ''}{dayChange.toFixed(2)} ({dayChangePct >= 0 ? '+' : ''}{dayChangePct.toFixed(2)}%)
+                </span>
+              ) : (
+                <span className="text-xs font-semibold text-slate-400">
+                  {stockLoading ? 'Loading quote…' : 'Quote unavailable'}
+                </span>
+              )}
             </div>
 
             {quote?.updated_at && (
@@ -257,7 +296,9 @@ export const StockDetail: React.FC = () => {
 
           <button
             onClick={() => handleOpenOrder('BUY')}
-            className="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-200 transition-all hover:scale-105 active:scale-95"
+            disabled={!hasQuote || stockLoading}
+            title={hasQuote ? 'Buy' : 'Quote unavailable'}
+            className="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-200 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
           >
             Buy
           </button>
@@ -265,7 +306,9 @@ export const StockDetail: React.FC = () => {
           {/* Secondary Action: SELL in Matte Black */}
           <button
             onClick={() => handleOpenOrder('SELL')}
-            className="px-6 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-200 transition-all hover:scale-105 active:scale-95"
+            disabled={!hasQuote || stockLoading}
+            title={hasQuote ? 'Sell' : 'Quote unavailable'}
+            className="px-6 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-200 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
           >
             Sell
           </button>
@@ -491,16 +534,17 @@ export const StockDetail: React.FC = () => {
           <div className="pt-2">
             <button
               onClick={() => handleOpenOrder('BUY')}
-              className="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-black text-white font-bold text-xs shadow-md shadow-zinc-300 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              disabled={!hasQuote || stockLoading}
+              className="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-black text-white font-bold text-xs shadow-md shadow-zinc-300 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
-              Trade {activeSymbol}
+              {hasQuote ? `Trade ${activeSymbol}` : 'Quote unavailable'}
             </button>
           </div>
         </div>
       </div>
 
       {/* 4. Trade Modal */}
-      {stock && (
+      {stock && hasQuote && (
         <OrderModal
           isOpen={orderModalOpen}
           onClose={() => setOrderModalOpen(false)}

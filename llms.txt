@@ -1,0 +1,33 @@
+# Indian Stock Market Simulator
+
+> Local-first NSE paper-trading simulator: FastAPI + SQLite backend, React 19 + Vite
+> frontend, real delayed Yahoo Finance quotes, virtual cash, CNC/MIS orders, an LLM
+> trader with multi-agent debate, a stock knowledge graph, and strategy backtests.
+
+This site is a code repository. AI agents should start with the compact project memory
+graph instead of crawling the source.
+
+## Agent entrypoints
+
+- [AGENTS.md](AGENTS.md): shared entrypoint, invariants, commands, reading table
+- [docs/memory-graph/README.md](docs/memory-graph/README.md): how the memory graph works
+- [docs/memory-graph/00-index.generated.md](docs/memory-graph/00-index.generated.md): generated endpoints, tables, routes, jobs, settings
+- [docs/memory-graph/graph.json](docs/memory-graph/graph.json): machine-readable file/import graph
+
+## Focused docs
+
+- [01-system.md](docs/memory-graph/01-system.md): architecture and runtime flow
+- [02-backend.md](docs/memory-graph/02-backend.md): backend modules and services
+- [03-data-model.md](docs/memory-graph/03-data-model.md): tables, relationships, units
+- [04-api.md](docs/memory-graph/04-api.md): API contract and endpoint groups
+- [05-frontend.md](docs/memory-graph/05-frontend.md): routes, pages, state, components
+- [06-runtime-rules.md](docs/memory-graph/06-runtime-rules.md): market clock, order lifecycle, scheduler
+- [07-ai.md](docs/memory-graph/07-ai.md): LLM trader, debate, accuracy, knowledge graph
+- [08-ops.md](docs/memory-graph/08-ops.md): run, test, build the EXE, environment
+- [09-conventions.md](docs/memory-graph/09-conventions.md): conventions and gotchas
+- [10-change-map.md](docs/memory-graph/10-change-map.md): task to file lookup
+
+## Optional
+
+- [README.md](README.md): user-facing project overview
+- [architecture.md](architecture.md): original design blueprint (historical)

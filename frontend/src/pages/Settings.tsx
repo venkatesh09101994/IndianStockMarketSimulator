@@ -11,6 +11,8 @@ export const Settings: React.FC = () => {
   const [resetLoading, setResetLoading] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [replaySaving, setReplaySaving] = useState(false);
 
   // LLM config
   const [llmBase, setLlmBase] = useState('http://localhost:11434/v1');
@@ -18,6 +20,8 @@ export const Settings: React.FC = () => {
   const [llmModel, setLlmModel] = useState('llama3.1');
   const [llmStatus, setLlmStatus] = useState<string | null>(null);
   const [llmSaving, setLlmSaving] = useState(false);
+  const [showKey, setShowKey] = useState(false);
+  const [aiSaving, setAiSaving] = useState(false);
 
   // AI auto-trader config
   const [aiEnabled, setAiEnabled] = useState(false);
@@ -60,7 +64,16 @@ export const Settings: React.FC = () => {
     loadConfig();
   }, []);
 
+  useEffect(() => {
+    if (!msg) return;
+    const timer = setTimeout(() => setMsg(null), 6000);
+    return () => clearTimeout(timer);
+  }, [msg]);
+
   const toggleReplay = async () => {
+    setReplaySaving(true);
+    setActionError(null);
+    setMsg(null);
     try {
       if (replayEnabled) {
         await api.post('/admin/replay/stop');
@@ -71,8 +84,11 @@ export const Settings: React.FC = () => {
         setReplayEnabled(true);
         setMsg('Replay mode active! You can trade and test orders anytime outside market hours.');
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setActionError(e?.response?.data?.detail || 'Could not change replay mode.');
+    } finally {
+      setReplaySaving(false);
     }
   };
 
@@ -104,6 +120,9 @@ export const Settings: React.FC = () => {
   };
 
   const handleSaveAi = async () => {
+    setAiSaving(true);
+    setActionError(null);
+    setMsg(null);
     try {
       await api.post('/ai/config', {
         ai: {
@@ -117,8 +136,11 @@ export const Settings: React.FC = () => {
         },
       });
       setMsg('AI auto-trader settings saved.');
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setActionError(e?.response?.data?.detail || 'Could not save AI auto-trader settings.');
+    } finally {
+      setAiSaving(false);
     }
   };
 
@@ -155,9 +177,15 @@ export const Settings: React.FC = () => {
       </div>
 
       {msg && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs flex items-center gap-2">
+        <div role="status" className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{msg}</span>
+        </div>
+      )}
+      {actionError && (
+        <div role="alert" className="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center justify-between gap-3">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} className="font-bold underline shrink-0">Dismiss</button>
         </div>
       )}
 
@@ -180,13 +208,14 @@ export const Settings: React.FC = () => {
         </div>
         <button
           onClick={toggleReplay}
-          className={`px-5 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-sm ${
+          disabled={replaySaving}
+          className={`px-5 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
             replayEnabled
               ? 'bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100'
               : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-100'
           }`}
         >
-          {replayEnabled ? 'Disable Replay' : 'Enable Replay'}
+          {replaySaving ? 'Saving…' : replayEnabled ? 'Disable Replay' : 'Enable Replay'}
         </button>
       </div>
 
@@ -273,13 +302,19 @@ export const Settings: React.FC = () => {
         </div>
         <p className="text-xs text-slate-400">Point to any OpenAI-compatible endpoint (Ollama, LM Studio, etc.). Stored locally.</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="Base URL" value={llmBase} onChange={e => setLlmBase(e.target.value)} />
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="API Key" value={llmKey} autoComplete="off" onChange={e => setLlmKey(e.target.value)} />
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="Model" value={llmModel} onChange={e => setLlmModel(e.target.value)} />
+          <input aria-label="LLM base URL" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="Base URL" value={llmBase} onChange={e => setLlmBase(e.target.value)} />
+          <input aria-label="LLM API key" type={showKey ? 'text' : 'password'} className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="API Key" value={llmKey} autoComplete="off" onChange={e => setLlmKey(e.target.value)} />
+          <input aria-label="LLM model" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="Model" value={llmModel} onChange={e => setLlmModel(e.target.value)} />
         </div>
-        <p className="text-[10px] text-slate-400">
-          Saved API keys are masked. Leave the field unchanged to keep the current key.
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[10px] text-slate-400">
+            Saved API keys are masked. Leave the field unchanged to keep the current key.
+          </p>
+          <label className="flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
+            <input type="checkbox" checked={showKey} onChange={e => setShowKey(e.target.checked)} />
+            Show key
+          </label>
+        </div>
         <div className="flex items-center gap-2">
           <button onClick={handleSaveLlm} disabled={llmSaving} className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-50">
             {llmSaving ? 'Saving...' : 'Save LLM Settings'}
@@ -310,14 +345,14 @@ export const Settings: React.FC = () => {
             <input type="checkbox" checked={aiDryRun} onChange={e => setAiDryRun(e.target.checked)} />
             Dry run (no real orders)
           </label>
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" placeholder="Watchlist (comma)" value={aiWatchlist} onChange={e => setAiWatchlist(e.target.value)} />
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" placeholder="Interval (min)" value={aiInterval} onChange={e => setAiInterval(Number(e.target.value))} />
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" placeholder="Max trades/day" value={aiMaxTrades} onChange={e => setAiMaxTrades(Number(e.target.value))} />
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" placeholder="Cooldown (min)" value={aiCooldown} onChange={e => setAiCooldown(Number(e.target.value))} />
-          <input className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" step="0.1" placeholder="Min confidence" value={aiMinConf} onChange={e => setAiMinConf(Number(e.target.value))} />
+          <input aria-label="AI watchlist" className="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:col-span-2" placeholder="Watchlist (comma separated symbols)" value={aiWatchlist} onChange={e => setAiWatchlist(e.target.value)} />
+          <input aria-label="AI interval minutes" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" min={1} max={1440} placeholder="Interval (min)" value={aiInterval} onChange={e => setAiInterval(e.target.value === '' ? 1 : Number(e.target.value))} />
+          <input aria-label="Max trades per day" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" min={1} max={100} placeholder="Max trades/day" value={aiMaxTrades} onChange={e => setAiMaxTrades(e.target.value === '' ? 1 : Number(e.target.value))} />
+          <input aria-label="Cooldown minutes" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" min={0} max={1440} placeholder="Cooldown (min)" value={aiCooldown} onChange={e => setAiCooldown(e.target.value === '' ? 0 : Number(e.target.value))} />
+          <input aria-label="Minimum confidence" className="px-3 py-2 rounded-xl border border-slate-200 text-xs" type="number" min={0} max={1} step={0.05} placeholder="Min confidence" value={aiMinConf} onChange={e => setAiMinConf(e.target.value === '' ? 0.6 : Number(e.target.value))} />
         </div>
-        <button onClick={handleSaveAi} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">
-          Save Auto-Trader Settings
+        <button onClick={handleSaveAi} disabled={aiSaving} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50">
+          {aiSaving ? 'Saving...' : 'Save Auto-Trader Settings'}
         </button>
       </div>
 

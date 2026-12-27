@@ -15,6 +15,7 @@ import api from '../api/client';
 import { useAuthStore } from '../store/useAuthStore';
 import { CompanyLogo } from '../components/common/CompanyLogo';
 import { SellConfirmationModal, HoldingToSell } from '../components/trading/SellConfirmationModal';
+import { formatINR } from '../utils/format';
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -23,6 +24,7 @@ export const Dashboard: React.FC = () => {
   const [holdings, setHoldings] = useState<any[]>([]);
   const [positions, setPositions] = useState<any[]>([]);
   const [insights, setInsights] = useState<any>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Position square off modal
   const [positionToSquareOff, setPositionToSquareOff] = useState<HoldingToSell | null>(null);
@@ -31,8 +33,10 @@ export const Dashboard: React.FC = () => {
     try {
       const sumRes = await api.get('/portfolio/summary');
       setSummary(sumRes.data);
-    } catch (e) {
+      setLoadError(null);
+    } catch (e: any) {
       console.error('Failed to load portfolio summary', e);
+      setLoadError(e?.response?.data?.detail || 'Could not load your portfolio. Showing placeholders until it recovers.');
     }
 
     try {
@@ -63,13 +67,7 @@ export const Dashboard: React.FC = () => {
     return () => clearInterval(interval);
   }, [user]);
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 2,
-    }).format(val || 0);
-  };
+  const formatCurrency = formatINR;
 
   return (
     <div className="space-y-6 select-none">
@@ -99,6 +97,18 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
+      {loadError && (
+        <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            onClick={() => fetchData()}
+            className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Top 4 Portfolio Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Equity */}
@@ -109,7 +119,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="my-2">
             <span className="text-xl sm:text-2xl font-black text-slate-900">
-              {formatCurrency(summary?.total_equity || user?.starting_balance || 1000000)}
+              {summary ? formatCurrency(summary.total_equity) : '—'}
             </span>
           </div>
           <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
@@ -177,7 +187,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <div className="my-2">
             <span className="text-xl sm:text-2xl font-black text-slate-900">
-              {formatCurrency(summary?.cash_balance || user?.cash_balance || 1000000)}
+              {summary ? formatCurrency(summary.cash_balance) : '—'}
             </span>
           </div>
           <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-100">

@@ -93,8 +93,14 @@ export const Watchlist: React.FC = () => {
                       </td>
                       <td className="py-3.5 pr-6 text-right space-x-2">
                         <button
-                          onClick={() => setSelectedStock({ symbol: s.symbol, company_name: s.company_name, price: q?.price || 2500 })}
-                          className="px-3.5 py-1.5 rounded-xl bg-zinc-900 text-white font-bold text-xs shadow-sm hover:bg-indigo-700"
+                          onClick={() => {
+                            if (q?.price) {
+                              setSelectedStock({ symbol: s.symbol, company_name: s.company_name, price: q.price });
+                            }
+                          }}
+                          disabled={!q?.price}
+                          title={q?.price ? 'Trade' : 'Quote unavailable'}
+                          className="px-3.5 py-1.5 rounded-xl bg-zinc-900 text-white font-bold text-xs shadow-sm hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           Trade
                         </button>

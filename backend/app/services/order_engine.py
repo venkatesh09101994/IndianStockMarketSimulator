@@ -3,11 +3,13 @@ from sqlalchemy.orm import Session
 from app.models.order import Order
 from app.models.stock import LatestQuote
 from app.services.execution_service import execute_order
-from app.services.order_service import expire_pending_orders
+from app.services.order_service import expire_pending_orders, reject_pending_order
+from app.services.trading_lock import synchronized
 
 logger = logging.getLogger(__name__)
 
 
+@synchronized
 def run_order_engine(db: Session):
     # Expire stale DAY/GTT orders first so their blocked cash is available even
     # if the dedicated 15:30 job did not run (app was closed, worker restarted).
@@ -117,4 +119,18 @@ def run_order_engine(db: Session):
 
         except Exception as e:
             db.rollback()
+            message = str(e)
+            # A gapped SL-M order can require more cash than was blocked at
+            # placement. Retrying can never succeed, so reject it and return
+            # the blocked funds instead of leaving it pending forever.
+            if 'insufficient' in message.lower():
+                try:
+                    if reject_pending_order(db, order_id, f'Rejected at fill: {message}'):
+                        logger.warning(f'Rejected order #{order_id}: {message}')
+                        continue
+                except Exception as reject_error:
+                    db.rollback()
+                    logger.error(
+                        f'Failed to reject unaffordable order #{order_id}: {reject_error}'
+                    )
             logger.error(f'Error evaluating order #{order_id}: {e}')

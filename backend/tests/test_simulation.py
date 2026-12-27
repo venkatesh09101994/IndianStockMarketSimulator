@@ -38,6 +38,14 @@ def test_full_simulation():
         token = signup_res.json()['access_token']
         headers = {'Authorization': f'Bearer {token}'}
 
+        # 4a. Weak passwords are rejected at validation time
+        weak = client.post('/api/auth/signup', json={
+            'name': 'Weak Password',
+            'email': 'weak_password_test@example.com',
+            'password': 'short'
+        })
+        assert weak.status_code == 422
+
         # 4b. Invalid credentials must not silently fall back to the local user
         bad_headers = {'Authorization': 'Bearer not-a-real-token'}
         assert client.get('/api/portfolio/summary', headers=bad_headers).status_code == 401

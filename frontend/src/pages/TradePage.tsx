@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
 import api from '../api/client';
 import { useAuthStore } from '../store/useAuthStore';
+import { estimateCharges } from '../utils/charges';
+import { formatINR } from '../utils/format';
 
 const defaultTrigger = (side: 'BUY' | 'SELL', price: number) =>
   (price * (side === 'BUY' ? 1.05 : 0.95)).toFixed(2);
@@ -17,40 +19,77 @@ export const TradePage: React.FC = () => {
   const [productType, setProductType] = useState<'CNC' | 'MIS'>('CNC');
   const [orderType, setOrderType] = useState<'MARKET' | 'LIMIT' | 'SL_M'>('MARKET');
   const [quantity, setQuantity] = useState<number>(1);
-  const [limitPrice, setLimitPrice] = useState<string>('2500.00');
-  const [triggerPrice, setTriggerPrice] = useState<string>('2400.00');
+  const [limitPrice, setLimitPrice] = useState<string>('');
+  const [triggerPrice, setTriggerPrice] = useState<string>('');
+  const [stockLoading, setStockLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchStock = async () => {
+      setStockLoading(true);
+      setLoadError(null);
       try {
         const res = await api.get(`/stocks/${symbol}`);
+        if (cancelled) return;
         setStock(res.data);
-        if (res.data.quote) {
+        if (res.data?.quote?.price > 0) {
           setLimitPrice(res.data.quote.price.toFixed(2));
           setTriggerPrice(defaultTrigger(side, res.data.quote.price));
         }
-      } catch (e) {
-        console.error(e);
+      } catch (e: any) {
+        if (cancelled) return;
+        setStock(null);
+        setLoadError(
+          e?.response?.data?.detail || e?.message || 'Could not load this stock.'
+        );
+      } finally {
+        if (!cancelled) setStockLoading(false);
       }
     };
     fetchStock();
-  }, [symbol]);
+    return () => {
+      cancelled = true;
+    };
+  }, [symbol, side]);
 
-  const currentPrice = stock?.quote?.price || 2500;
+  const quotePrice: number | null = stock?.quote?.price ?? null;
+  const hasQuote = quotePrice !== null && quotePrice > 0;
+  const currentPrice = quotePrice ?? 0;
   const dayChangePct: number | undefined = stock?.quote?.day_change_pct;
-  const effectivePrice = orderType === 'LIMIT' ? (parseFloat(limitPrice) || currentPrice) : currentPrice;
+  const limitNum = parseFloat(limitPrice);
+  const triggerNum = parseFloat(triggerPrice);
+  const effectivePrice = orderType === 'LIMIT'
+    ? (Number.isFinite(limitNum) && limitNum > 0 ? limitNum : currentPrice)
+    : orderType === 'SL_M'
+    ? (Number.isFinite(triggerNum) && triggerNum > 0 ? triggerNum : currentPrice)
+    : currentPrice;
   const tradeValue = quantity * effectivePrice;
-  const requiredFunds = productType === 'MIS' ? tradeValue * 0.2 : (side === 'BUY' ? tradeValue : 0);
+  const charges = estimateCharges(side, productType, quantity, effectivePrice);
+  const requiredFunds = productType === 'MIS'
+    ? tradeValue * 0.2 + charges
+    : side === 'BUY'
+    ? tradeValue + charges
+    : 0;
   const availableCash = user?.cash_balance || 0;
   const hasEnoughFunds = side === 'SELL' && productType === 'CNC' ? true : availableCash >= requiredFunds;
+  const expectedCashAfter = side === 'SELL' && productType === 'CNC'
+    ? availableCash + tradeValue - charges
+    : Math.max(0, availableCash - requiredFunds);
+  const canSubmit = hasQuote && !loading && !stockLoading && hasEnoughFunds;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+
+    if (!hasQuote) {
+      setError('A live quote is required before placing an order. Try refreshing in a moment.');
+      return;
+    }
 
     if (orderType === 'LIMIT') {
       const limit = parseFloat(limitPrice);
@@ -109,13 +148,7 @@ export const TradePage: React.FC = () => {
     }
   };
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 2,
-    }).format(val || 0);
-  };
+  const formatCurrency = formatINR;
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
@@ -150,20 +183,29 @@ export const TradePage: React.FC = () => {
           </div>
 
           <div className="text-right">
-            <span className="text-2xl font-black text-slate-900">₹{currentPrice.toFixed(2)}</span>
+            <span className="text-2xl font-black text-slate-900">
+              {stockLoading ? '…' : hasQuote ? `₹${currentPrice.toFixed(2)}` : '—'}
+            </span>
             <p className={`text-xs font-bold ${
-              dayChangePct === undefined || dayChangePct === null
+              !hasQuote || dayChangePct === undefined || dayChangePct === null
                 ? 'text-slate-400'
                 : dayChangePct >= 0
                 ? 'text-emerald-600'
                 : 'text-rose-600'
             }`}>
-              {dayChangePct === undefined || dayChangePct === null
-                ? '— Today'
+              {!hasQuote || dayChangePct === undefined || dayChangePct === null
+                ? 'Quote unavailable'
                 : `${dayChangePct >= 0 ? '+' : ''}${dayChangePct.toFixed(2)}% Today`}
             </p>
           </div>
         </div>
+
+        {loadError && (
+          <div role="alert" className="mt-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{loadError} No order can be placed without a real quote.</span>
+          </div>
+        )}
 
         {/* 2-Column Trade Form */}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6">
@@ -259,7 +301,7 @@ export const TradePage: React.FC = () => {
             {/* Quantity */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Quantity</label>
+                <label htmlFor="trade-quantity" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Quantity</label>
                 <div className="flex gap-1 text-[11px]">
                   {[1, 5, 10, 25, 50].map((q) => (
                     <button
@@ -274,6 +316,7 @@ export const TradePage: React.FC = () => {
                 </div>
               </div>
               <input
+                id="trade-quantity"
                 type="number"
                 min="1"
                 value={quantity}
@@ -285,8 +328,9 @@ export const TradePage: React.FC = () => {
             {/* Price Inputs */}
             {orderType === 'LIMIT' && (
               <div>
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Limit Price (₹)</label>
+                <label htmlFor="trade-limit-price" className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Limit Price (₹)</label>
                 <input
+                  id="trade-limit-price"
                   type="number"
                   step="0.05"
                   value={limitPrice}
@@ -298,8 +342,9 @@ export const TradePage: React.FC = () => {
 
             {orderType === 'SL_M' && (
               <div>
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Trigger Price (₹)</label>
+                <label htmlFor="trade-trigger-price" className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Trigger Price (₹)</label>
                 <input
+                  id="trade-trigger-price"
                   type="number"
                   step="0.05"
                   value={triggerPrice}
@@ -331,12 +376,12 @@ export const TradePage: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-500">
-                  <span>Brokerage:</span>
-                  <span className="font-semibold text-emerald-600">₹0.00</span>
+                  <span>Est. Charges:</span>
+                  <span className="font-semibold text-slate-800">{formatCurrency(charges)}</span>
                 </div>
                 <div className="flex justify-between text-slate-500 border-t border-slate-200 pt-2.5">
-                  <span>Remaining Cash:</span>
-                  <span className="font-black text-slate-900">{formatCurrency(Math.max(0, availableCash - requiredFunds))}</span>
+                  <span>Cash After Order:</span>
+                  <span className="font-black text-slate-900">{formatCurrency(expectedCashAfter)}</span>
                 </div>
               </div>
 
@@ -356,14 +401,20 @@ export const TradePage: React.FC = () => {
 
             <button
               type="submit"
-              disabled={loading || !hasEnoughFunds}
+              disabled={!canSubmit}
               className={`w-full py-3.5 rounded-2xl text-xs font-bold text-white shadow-lg transition-all ${
                 side === 'BUY'
                   ? 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200'
                   : 'bg-rose-600 hover:bg-rose-700 shadow-rose-200'
-              } disabled:opacity-50`}
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              {loading ? 'Submitting...' : `Submit ${side} Order`}
+              {loading
+                ? 'Submitting...'
+                : !hasQuote
+                ? 'Quote unavailable'
+                : !hasEnoughFunds
+                ? 'Insufficient funds'
+                : `Submit ${side} Order`}
             </button>
           </div>
         </form>

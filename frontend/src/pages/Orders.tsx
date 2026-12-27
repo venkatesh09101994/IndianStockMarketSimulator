@@ -1,31 +1,71 @@
-﻿import React, { useState, useEffect } from 'react';
-import { ArrowLeftRight } from 'lucide-react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
+import { ArrowLeftRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 import api from '../api/client';
 import { formatISTTime } from '../utils/datetime';
+
+const STATUS_FILTERS = ['ALL', 'PENDING', 'EXECUTED', 'CANCELLED', 'EXPIRED', 'REJECTED'] as const;
+
+const statusBadgeClass = (status: string) => {
+  switch (status) {
+    case 'EXECUTED':
+      return 'bg-emerald-50 text-emerald-700';
+    case 'PENDING':
+      return 'bg-amber-50 text-amber-700';
+    case 'REJECTED':
+      return 'bg-rose-50 text-rose-700';
+    case 'EXPIRED':
+      return 'bg-indigo-50 text-indigo-700';
+    default:
+      return 'bg-slate-100 text-slate-500';
+  }
+};
 
 export const Orders: React.FC = () => {
   const [orders, setOrders] = useState<any[]>([]);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       const res = await api.get(`/orders${filterStatus !== 'ALL' ? `?status=${filterStatus}` : ''}`);
       setOrders(res.data);
-    } catch (e) {
-      console.error(e);
+      setError(null);
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || 'Could not load orders.');
+    } finally {
+      setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchOrders();
   }, [filterStatus]);
 
+  useEffect(() => {
+    setLoading(true);
+    fetchOrders();
+    // Resting orders are filled/expired by the backend scheduler each minute,
+    // so refresh periodically and whenever the app refreshes market data.
+    const interval = setInterval(fetchOrders, 15000);
+    const onMarketRefresh = () => fetchOrders();
+    window.addEventListener('market-refreshed', onMarketRefresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('market-refreshed', onMarketRefresh);
+    };
+  }, [fetchOrders]);
+
   const handleCancel = async (id: number) => {
+    setCancellingId(id);
+    setError(null);
+    setNotice(null);
     try {
       await api.delete(`/orders/${id}`);
+      setNotice(`Order #${id} cancelled.`);
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || 'Could not cancel the order. It may have already filled.');
+    } finally {
+      setCancellingId(null);
       fetchOrders();
-    } catch (e) {
-      console.error(e);
     }
   };
 
@@ -34,16 +74,16 @@ export const Orders: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900">Orders Book</h1>
-          <p className="text-xs text-slate-400">Track pending, executed, and cancelled market and limit orders</p>
+          <p className="text-xs text-slate-400">Track pending, executed, cancelled and expired orders</p>
         </div>
 
         {/* Status Filters */}
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
-          {(['ALL', 'PENDING', 'EXECUTED', 'CANCELLED'] as const).map((st) => (
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl overflow-x-auto max-w-full">
+          {STATUS_FILTERS.map((st) => (
             <button
               key={st}
               onClick={() => setFilterStatus(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 filterStatus === st
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-500 hover:text-slate-800'
@@ -55,8 +95,34 @@ export const Orders: React.FC = () => {
         </div>
       </div>
 
+      {error && (
+        <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            {error}
+          </span>
+          <button
+            onClick={() => fetchOrders()}
+            className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {notice && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>{notice}</span>
+        </div>
+      )}
+
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        {orders.length === 0 ? (
+        {loading && orders.length === 0 ? (
+          <div className="p-12 text-center text-slate-400">
+            <p className="font-semibold text-xs">Loading orders…</p>
+          </div>
+        ) : orders.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
             <ArrowLeftRight className="w-10 h-10 mx-auto text-slate-300 mb-2" />
             <p className="font-semibold text-xs">No orders found in this category.</p>
@@ -93,24 +159,20 @@ export const Orders: React.FC = () => {
                     </td>
                     <td className="py-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          o.status === 'EXECUTED'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : o.status === 'PENDING'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-slate-100 text-slate-500'
-                        }`}
+                        title={o.reject_reason || undefined}
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeClass(o.status)}`}
                       >
-                        {o.status}
+                        {o.status || 'EXPIRED'}
                       </span>
                     </td>
                     <td className="py-3.5 pr-6 text-right">
                       {o.status === 'PENDING' && (
                         <button
                           onClick={() => handleCancel(o.id)}
-                          className="px-3 py-1 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs"
+                          disabled={cancellingId === o.id}
+                          className="px-3 py-1 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          Cancel
+                          {cancellingId === o.id ? 'Cancelling…' : 'Cancel'}
                         </button>
                       )}
                     </td>

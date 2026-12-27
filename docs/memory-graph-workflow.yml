@@ -1,0 +1,17 @@
+name: Memory graph
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify memory graph is up to date
+        run: python scripts/build_memory_graph.py --check

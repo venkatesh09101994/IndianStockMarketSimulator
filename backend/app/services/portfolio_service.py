@@ -1,10 +1,11 @@
 from typing import List, Dict
 from datetime import timezone
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.models.account import Account
 from app.models.holding import Holding
 from app.models.position import Position
 from app.models.order import Order
+from app.models.stock import Stock
 from app.models.trade import Trade
 from app.services.market_clock import get_ist_now, IST
 from app.utils.time import to_utc
@@ -18,11 +19,18 @@ def _get_today_cnc_net_buys(db: Session, user_id: int) -> Dict[int, int]:
     Selling shares bought earlier today must not leave them counted as a
     day-trade lot; otherwise day P&L uses the wrong baseline for that stock.
     """
-    today_ist = get_ist_now().date()
+    now_ist = get_ist_now()
+    today_ist = now_ist.date()
+    # Filter in SQL to today's IST window so this hot endpoint does not load
+    # the user's entire trade history. The exact IST date check below still
+    # guards the boundary.
+    start_ist = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+    start_utc = start_ist.astimezone(timezone.utc).replace(tzinfo=None)
     trades = db.query(Trade).filter(
         Trade.user_id == user_id,
         Trade.side.in_(['BUY', 'SELL']),
-        Trade.product_type == 'CNC'
+        Trade.product_type == 'CNC',
+        Trade.executed_at >= start_utc,
     ).all()
     net_by_stock: Dict[int, int] = {}
     for t in trades:
@@ -41,8 +49,12 @@ def get_portfolio_summary(db: Session, user_id: int) -> PortfolioSummaryOut:
     if not account:
         raise ValueError('Account not found')
 
-    holdings = db.query(Holding).filter(Holding.user_id == user_id).all()
-    open_positions = db.query(Position).filter(Position.user_id == user_id, Position.is_open == True).all()
+    holdings = db.query(Holding).options(
+        joinedload(Holding.stock).joinedload(Stock.quote)
+    ).filter(Holding.user_id == user_id).all()
+    open_positions = db.query(Position).options(
+        joinedload(Position.stock).joinedload(Stock.quote)
+    ).filter(Position.user_id == user_id, Position.is_open == True).all()
 
     pending_orders = db.query(Order).filter(Order.user_id == user_id, Order.status == 'PENDING').all()
     blocked_in_orders = sum(o.blocked_amount for o in pending_orders)
@@ -103,7 +115,9 @@ def get_portfolio_summary(db: Session, user_id: int) -> PortfolioSummaryOut:
     )
 
 def get_holdings_list(db: Session, user_id: int) -> List[HoldingOut]:
-    holdings = db.query(Holding).filter(Holding.user_id == user_id).all()
+    holdings = db.query(Holding).options(
+        joinedload(Holding.stock).joinedload(Stock.quote)
+    ).filter(Holding.user_id == user_id).all()
     today_buys = _get_today_cnc_net_buys(db, user_id)
     results = []
     for h in holdings:
@@ -138,7 +152,9 @@ def get_holdings_list(db: Session, user_id: int) -> List[HoldingOut]:
     return results
 
 def get_positions_list(db: Session, user_id: int) -> List[PositionOut]:
-    positions = db.query(Position).filter(Position.user_id == user_id).order_by(Position.id.desc()).all()
+    positions = db.query(Position).options(
+        joinedload(Position.stock).joinedload(Stock.quote)
+    ).filter(Position.user_id == user_id).order_by(Position.id.desc()).all()
     results = []
     for p in positions:
         q = p.stock.quote
@@ -164,7 +180,9 @@ def get_positions_list(db: Session, user_id: int) -> List[PositionOut]:
     return results
 
 def get_sector_allocation(db: Session, user_id: int) -> List[SectorAllocationOut]:
-    holdings = db.query(Holding).filter(Holding.user_id == user_id).all()
+    holdings = db.query(Holding).options(
+        joinedload(Holding.stock).joinedload(Stock.quote)
+    ).filter(Holding.user_id == user_id).all()
     sector_totals: Dict[str, float] = {}
     total_val = 0.0
 

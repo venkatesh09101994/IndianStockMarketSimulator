@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     REPLAY_SPEED_SECONDS: int = 2
     ALLOWED_ORIGINS: str = 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000'
 
+    # Tests set TESTING=true to skip the startup network refresh and scheduler.
+    TESTING: bool = False
+
     # Desktop builds intentionally allow a shared local account without login.
     # Set ALLOW_ANONYMOUS=false for any multi-user or network-exposed deployment.
     ALLOW_ANONYMOUS: bool = True

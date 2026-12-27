@@ -7,9 +7,34 @@ from app.services.ai_trader import analyze, execute_decision
 from app.services.multi_agent import debate as multi_debate
 from app.services.ai_config import get_llm_config, set_llm_config, get_ai_config, set_ai_config
 from app.utils.time import to_utc
+from urllib.parse import urlparse
 import requests
 
 router = APIRouter(prefix='/ai', tags=['AI Trader'])
+
+
+def _resolve_test_connection(payload: dict, stored: dict):
+    """Resolve (base_url, api_key, model) for a connection test.
+
+    The stored secret is only ever sent to the stored endpoint. A caller can
+    test a different URL by supplying its own key, so the configured key can
+    never be exfiltrated to an arbitrary host.
+    """
+    payload = payload or {}
+    stored_url = (stored.get('base_url') or '').strip()
+    base_url = (payload.get('base_url') or stored_url).strip()
+    model = payload.get('model') or stored.get('model') or ''
+    parsed = urlparse(base_url)
+    if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+        raise ValueError('Base URL must be a valid http(s) URL')
+
+    api_key = (payload.get('api_key') or '').strip()
+    same_endpoint = base_url.rstrip('/') == stored_url.rstrip('/')
+    if not api_key or '•' in api_key:
+        if not same_endpoint:
+            raise ValueError('Enter the API key for this base URL')
+        api_key = stored.get('api_key') or ''
+    return base_url, api_key, model
 
 @router.post('/analyze')
 def analyze_endpoint(payload: dict, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -70,16 +95,15 @@ def update_config(payload: dict, db: Session = Depends(get_db), current_user: Us
 def test_connection(payload: dict = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     payload = payload or {}
     stored = get_llm_config(db, reveal=True)
-    if 'base_url' in payload:
-        base_url = payload.get('base_url') or stored['base_url']
-        api_key = payload.get('api_key') or ''
-        model = payload.get('model') or stored['model']
-    else:
-        base_url, api_key, model = stored['base_url'], stored['api_key'], stored['model']
-    # The browser only ever receives a masked key; fall back to the stored one
-    # when the user tests the connection without re-entering it.
-    if not api_key or '•' in api_key:
-        api_key = stored['api_key']
+    try:
+        base_url, api_key, model = _resolve_test_connection(payload, stored)
+    except ValueError as exc:
+        return {
+            'reachable': False,
+            'error': str(exc),
+            'base_url': payload.get('base_url') or stored['base_url'],
+            'model': payload.get('model') or stored['model'],
+        }
     try:
         r = requests.get(f"{base_url.rstrip('/')}/models", headers={'Authorization': f'Bearer {api_key}'}, timeout=8)
         ok = r.status_code < 400

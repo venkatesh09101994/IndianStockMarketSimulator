@@ -42,18 +42,19 @@ async def lifespan(app: FastAPI):
     finally:
         db.close()
 
-    # Refresh quotes immediately on every launch so the UI never opens with a
-    # stale timestamp or stale portfolio valuations.
-    try:
-        job_refresh_quotes()
-    except Exception as e:
-        logger.warning(f'Initial quote refresh failed: {e}')
+    if not settings.TESTING:
+        # Refresh quotes immediately on every launch so the UI never opens with
+        # a stale timestamp or stale portfolio valuations.
+        try:
+            job_refresh_quotes()
+        except Exception as e:
+            logger.warning(f'Initial quote refresh failed: {e}')
 
-    # Start background scheduler
-    try:
-        start_scheduler()
-    except Exception as e:
-        logger.warning(f'Scheduler could not be started: {e}')
+        # Start background scheduler
+        try:
+            start_scheduler()
+        except Exception as e:
+            logger.warning(f'Scheduler could not be started: {e}')
 
     # Startup catch-up: close stale MIS positions from days the app was closed
     try:
@@ -96,7 +97,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title='Indian Stock Market Simulator API',
     description='Paper trading engine for NSE with real market data, orders, portfolio & insights',
-    version='1.1.0',
+    version='1.1.1',
     lifespan=lifespan
 )
 

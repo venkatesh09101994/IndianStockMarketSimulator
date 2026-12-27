@@ -12,11 +12,15 @@ import { SellConfirmationModal, HoldingToSell } from '../components/trading/Sell
 import { CompanyLogo } from '../components/common/CompanyLogo';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
 import { formatISTTime } from '../utils/datetime';
+import { formatINR } from '../utils/format';
 
 export const Portfolio: React.FC = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'holdings' | 'positions' | 'trades' | 'allocation' | 'benchmark'>('holdings');
   const [benchmark, setBenchmark] = useState<any>(null);
+  const [benchmarkLoading, setBenchmarkLoading] = useState(false);
+  const [benchmarkError, setBenchmarkError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [summary, setSummary] = useState<any>(null);
   const [holdings, setHoldings] = useState<any[]>([]);
   const [positions, setPositions] = useState<any[]>([]);
@@ -28,21 +32,34 @@ export const Portfolio: React.FC = () => {
   const [holdingToSell, setHoldingToSell] = useState<HoldingToSell | null>(null);
 
   const fetchPortfolio = async () => {
+    const results = await Promise.allSettled([
+      api.get('/portfolio/summary'),
+      api.get('/portfolio/holdings'),
+      api.get('/portfolio/positions'),
+      api.get('/portfolio/trades'),
+      api.get('/portfolio/allocation'),
+    ]);
+    const [sumRes, holdRes, posRes, tradeRes, allocRes] = results;
+    let failed = false;
+    if (sumRes.status === 'fulfilled') setSummary(sumRes.value.data); else failed = true;
+    if (holdRes.status === 'fulfilled') setHoldings(holdRes.value.data); else failed = true;
+    if (posRes.status === 'fulfilled') setPositions(posRes.value.data); else failed = true;
+    if (tradeRes.status === 'fulfilled') setTrades(tradeRes.value.data); else failed = true;
+    if (allocRes.status === 'fulfilled') setAllocation(allocRes.value.data); else failed = true;
+    setLoadError(failed ? 'Some portfolio data could not be loaded. Retrying automatically.' : null);
+  };
+
+  const fetchBenchmark = async () => {
+    setBenchmarkLoading(true);
+    setBenchmarkError(null);
     try {
-      const [sumRes, holdRes, posRes, tradeRes, allocRes] = await Promise.all([
-        api.get('/portfolio/summary'),
-        api.get('/portfolio/holdings'),
-        api.get('/portfolio/positions'),
-        api.get('/portfolio/trades'),
-        api.get('/portfolio/allocation'),
-      ]);
-      setSummary(sumRes.data);
-      setHoldings(holdRes.data);
-      setPositions(posRes.data);
-      setTrades(tradeRes.data);
-      setAllocation(allocRes.data);
-    } catch (e) {
-      console.error(e);
+      const r = await api.get('/portfolio/benchmark?range=1M');
+      setBenchmark(r.data);
+    } catch (e: any) {
+      setBenchmark(null);
+      setBenchmarkError(e?.response?.data?.detail || 'Could not load benchmark data.');
+    } finally {
+      setBenchmarkLoading(false);
     }
   };
 
@@ -54,7 +71,7 @@ export const Portfolio: React.FC = () => {
 
   useEffect(() => {
     if (activeTab === 'benchmark') {
-      api.get('/portfolio/benchmark?range=1M').then((r) => setBenchmark(r.data)).catch(() => setBenchmark(null));
+      fetchBenchmark();
     }
   }, [activeTab]);
 
@@ -74,13 +91,7 @@ export const Portfolio: React.FC = () => {
     } catch (e) { console.error(e); }
   };
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 2,
-    }).format(val || 0);
-  };
+  const formatCurrency = formatINR;
 
   return (
     <div className="space-y-6 select-none">
@@ -159,9 +170,21 @@ export const Portfolio: React.FC = () => {
         </div>
       </div>
 
+      {loadError && (
+        <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            onClick={() => fetchPortfolio()}
+            className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Tabs Bar */}
-      <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+        <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setActiveTab('holdings')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
@@ -213,7 +236,7 @@ export const Portfolio: React.FC = () => {
           Benchmark
         </button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button onClick={() => download('/portfolio/export/holdings', 'holdings.csv')} className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Export Holdings CSV</button>
           <button onClick={() => download('/portfolio/export/trades', 'trades.csv')} className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">Export Trades CSV</button>
         </div>
@@ -536,7 +559,19 @@ export const Portfolio: React.FC = () => {
       {activeTab === 'benchmark' && (
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
           <h3 className="font-bold text-sm text-slate-900">Portfolio vs Nifty 50</h3>
-          {benchmark ? (
+          {benchmarkLoading ? (
+            <p className="text-slate-400 text-xs">Loading benchmark...</p>
+          ) : benchmarkError ? (
+            <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center justify-between gap-3">
+              <span>{benchmarkError}</span>
+              <button
+                onClick={() => fetchBenchmark()}
+                className="px-3 py-1.5 rounded-xl bg-white border border-rose-200 font-bold hover:bg-rose-100 shrink-0"
+              >
+                Retry
+              </button>
+            </div>
+          ) : benchmark ? (
             <>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
                 <div className="bg-slate-50 rounded-xl p-3">
@@ -578,7 +613,7 @@ export const Portfolio: React.FC = () => {
               )}
             </>
           ) : (
-            <p className="text-slate-400 text-xs">Loading benchmark...</p>
+            <p className="text-slate-400 text-xs">No benchmark data available.</p>
           )}
         </div>
       )}

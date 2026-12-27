@@ -61,51 +61,26 @@ export const Topbar: React.FC = () => {
   }, []);
 
   const fetchStatus = async () => {
+    let statusData: any = null;
     try {
       const res = await api.get('/market/status');
+      statusData = res.data;
       setMarketStatus(res.data);
     } catch {
-      // Calculate realistic fallback based on actual IST time
-      const now = new Date();
-      // IST is UTC + 5:30
-      const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-      const istDate = new Date(utcTime + 330 * 60000);
-      const day = istDate.getDay(); // 0 is Sunday, 6 is Saturday
-      const isWeekend = day === 0 || day === 6;
-      const mins = istDate.getHours() * 60 + istDate.getMinutes();
-      const inHours = mins >= 9 * 60 + 15 && mins <= 15 * 60 + 30;
-
-      const timeStr = istDate.toLocaleTimeString('en-IN', {
-        hour: '2-digit',
-        minute: '2-digit',
+      // Do not invent market/replay status when the backend is unreachable.
+      setMarketStatus({
+        is_open: false,
+        status_text: 'Market status unavailable',
+        replay_mode: false,
       });
-
-      if (isWeekend && inHours) {
-        setMarketStatus({
-          is_open: true,
-          status_text: `Replaying Friday's Market (${timeStr} IST)`,
-          replay_mode: true,
-        });
-      } else if (!isWeekend && inHours) {
-        setMarketStatus({
-          is_open: true,
-          status_text: 'Market Live (15m Delayed)',
-          replay_mode: false,
-        });
-      } else {
-        setMarketStatus({
-          is_open: false,
-          status_text: isWeekend ? 'Market Closed (Replay 09:15 IST)' : 'Market Closed (Opens 09:15 IST)',
-          replay_mode: false,
-        });
-      }
+      return;
     }
 
-    // Independent notification check for day close - strictly once per day!
+    // Day-close notification check - strictly once per day, reusing the
+    // status response above so we do not fetch it twice per tick.
     try {
-      const statusRes = await api.get('/market/status');
       const currentUser = userRef.current;
-      if (!statusRes.data.is_open && currentUser) {
+      if (!statusData?.is_open && currentUser) {
         const todayKey = formatISTDateKey();
         const storageKey = `day_close_notif_${currentUser.id}_${todayKey}`;
         const alreadyFiredToday = localStorage.getItem(storageKey);

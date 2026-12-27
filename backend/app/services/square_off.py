@@ -6,20 +6,32 @@ from app.models.order import Order
 from app.models.stock import LatestQuote
 from app.services.execution_service import execute_order
 from app.services.market_clock import get_ist_now
+from app.services.trading_lock import synchronized
 
 logger = logging.getLogger(__name__)
 
+
+def _valid_quote_price(db: Session, stock_id: int):
+    """Return the stored LTP only when it is a real positive price."""
+    quote = db.query(LatestQuote).filter(LatestQuote.stock_id == stock_id).first()
+    if not quote or not quote.price or quote.price <= 0:
+        return None
+    return quote.price
+
+
+@synchronized
 def close_stale_mis_positions(db: Session):
     """On startup, close any open MIS positions from previous trading days."""
-    from datetime import datetime, timezone
-    from app.services.market_clock import get_ist_now
     today_ist = get_ist_now().strftime('%Y-%m-%d')
     stale = db.query(Position).filter(Position.is_open == True, Position.trade_date != today_ist, Position.net_quantity != 0).all()
     for pos in stale:
         try:
-            from app.models.stock import LatestQuote
-            quote = db.query(LatestQuote).filter(LatestQuote.stock_id == pos.stock_id).first()
-            fill_price = quote.price if quote else pos.avg_price
+            fill_price = _valid_quote_price(db, pos.stock_id)
+            if fill_price is None:
+                # Never invent a fill price. Leave the position open so the
+                # next square-off/startup pass can retry with a real quote.
+                logger.warning(f'No live quote for stale MIS position #{pos.id}; will retry')
+                continue
             close_side = 'SELL' if pos.net_quantity > 0 else 'BUY'
             close_qty = abs(pos.net_quantity)
             so_order = Order(
@@ -34,7 +46,10 @@ def close_stale_mis_positions(db: Session):
             )
             db.add(so_order)
             db.flush()
-            execute_order(db, so_order, fill_price=fill_price, reason='SQUARE_OFF')
+            execute_order(
+                db, so_order, fill_price=fill_price, reason='SQUARE_OFF',
+                trade_date=pos.trade_date,
+            )
             db.commit()
             logger.info(f'Closed stale MIS position #{pos.id} for user #{pos.user_id}')
         except Exception as e:
@@ -56,6 +71,7 @@ def close_stale_mis_positions(db: Session):
         o.reject_reason = 'Stale (app was closed)'
     db.commit()
 
+@synchronized
 def square_off_mis_positions(db: Session):
     logger.info('Starting automated MIS square-off...')
     from app.models.account import Account
@@ -83,25 +99,20 @@ def square_off_mis_positions(db: Session):
 
     db.commit()
 
-    today_ist = get_ist_now().strftime('%Y-%m-%d')
+    # Close every open MIS position, including ones left over from an
+    # earlier session (e.g. replay trades opened on a weekend) so margin
+    # cannot stay locked overnight while the app keeps running.
     open_positions = db.query(Position).filter(
         Position.is_open == True,
         Position.net_quantity != 0,
-        Position.trade_date == today_ist
     ).all()
-
-    stale_positions = db.query(Position).filter(
-        Position.is_open == True,
-        Position.net_quantity != 0,
-        Position.trade_date != today_ist
-    ).count()
-    if stale_positions:
-        logger.warning(f'Skipping {stale_positions} MIS position(s) from an earlier session')
 
     for pos in open_positions:
         try:
-            quote = db.query(LatestQuote).filter(LatestQuote.stock_id == pos.stock_id).first()
-            fill_price = quote.price if quote else pos.avg_price
+            fill_price = _valid_quote_price(db, pos.stock_id)
+            if fill_price is None:
+                logger.warning(f'No live quote for MIS position #{pos.id}; will retry')
+                continue
 
             close_side = 'SELL' if pos.net_quantity > 0 else 'BUY'
             close_qty = abs(pos.net_quantity)
@@ -119,7 +130,10 @@ def square_off_mis_positions(db: Session):
             db.add(so_order)
             db.flush()
 
-            execute_order(db, so_order, fill_price=fill_price, reason='SQUARE_OFF')
+            execute_order(
+                db, so_order, fill_price=fill_price, reason='SQUARE_OFF',
+                trade_date=pos.trade_date,
+            )
             db.commit()
             logger.info(f'Auto squared off position #{pos.id} for user #{pos.user_id}')
         except Exception as e:

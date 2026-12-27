@@ -1,6 +1,6 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.api.deps import get_db, get_current_user
 from app.models.user import User
 from app.models.order import Order
@@ -62,7 +62,9 @@ def list_orders(
     query = db.query(Order).filter(Order.user_id == current_user.id)
     if status and status != 'ALL':
         query = query.filter(Order.status == status.upper())
-    orders = query.order_by(Order.id.desc()).all()
+    orders = query.options(
+        joinedload(Order.stock), selectinload(Order.trades)
+    ).order_by(Order.id.desc()).all()
     return [order_to_out(o) for o in orders]
 
 @router.delete('/{order_id}', response_model=OrderOut)

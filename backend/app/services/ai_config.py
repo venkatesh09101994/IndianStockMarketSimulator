@@ -66,25 +66,66 @@ def set_llm_config(db: Session, base_url: str, api_key: str, model: str):
     db.commit()
 
 
+def _safe_int(value: Any, default: int, minimum: int, maximum: int) -> int:
+    try:
+        parsed = int(float(value))
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, min(maximum, parsed))
+
+
+def _safe_float(value: Any, default: float, minimum: float, maximum: float) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return default
+    if parsed != parsed:  # NaN
+        return default
+    return max(minimum, min(maximum, parsed))
+
+
+def _normalize_watchlist(value: Any) -> list[str]:
+    if isinstance(value, str):
+        items = value.split(',')
+    elif isinstance(value, (list, tuple, set)):
+        items = value
+    else:
+        items = []
+    return [str(s).strip().upper() for s in items if str(s).strip()]
+
+
+def _normalize_ai_config(cfg: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        'enabled': bool(cfg.get('enabled')),
+        'watchlist': _normalize_watchlist(cfg.get('watchlist')),
+        'interval_minutes': _safe_int(cfg.get('interval_minutes'), 15, 1, 1440),
+        'max_trades_per_day': _safe_int(cfg.get('max_trades_per_day'), 5, 1, 100),
+        'cooldown_minutes': _safe_int(cfg.get('cooldown_minutes'), 30, 0, 1440),
+        'min_confidence': _safe_float(cfg.get('min_confidence'), 0.6, 0.0, 1.0),
+        'dry_run': bool(cfg.get('dry_run', True)),
+    }
+
+
 def get_ai_config(db: Session) -> Dict[str, Any]:
     watchlist = _get(db, 'ai_watchlist', '')
     return {
         'enabled': _get(db, 'ai_enabled', 'false').lower() == 'true',
-        'watchlist': [s.strip().upper() for s in watchlist.split(',') if s.strip()],
-        'interval_minutes': int(_get(db, 'ai_interval_minutes', '15') or 15),
-        'max_trades_per_day': int(_get(db, 'ai_max_trades_per_day', '5') or 5),
-        'cooldown_minutes': int(_get(db, 'ai_cooldown_minutes', '30') or 30),
-        'min_confidence': float(_get(db, 'ai_min_confidence', '0.6') or 0.6),
+        'watchlist': _normalize_watchlist(watchlist),
+        'interval_minutes': _safe_int(_get(db, 'ai_interval_minutes', '15') or 15, 15, 1, 1440),
+        'max_trades_per_day': _safe_int(_get(db, 'ai_max_trades_per_day', '5') or 5, 5, 1, 100),
+        'cooldown_minutes': _safe_int(_get(db, 'ai_cooldown_minutes', '30') or 30, 30, 0, 1440),
+        'min_confidence': _safe_float(_get(db, 'ai_min_confidence', '0.6') or 0.6, 0.6, 0.0, 1.0),
         'dry_run': _get(db, 'ai_dry_run', 'true').lower() == 'true',
     }
 
 
 def set_ai_config(db: Session, cfg: Dict[str, Any]):
-    _set(db, 'ai_enabled', 'true' if cfg.get('enabled') else 'false')
-    _set(db, 'ai_watchlist', ','.join(cfg.get('watchlist', [])))
-    _set(db, 'ai_interval_minutes', str(cfg.get('interval_minutes', 15)))
-    _set(db, 'ai_max_trades_per_day', str(cfg.get('max_trades_per_day', 5)))
-    _set(db, 'ai_cooldown_minutes', str(cfg.get('cooldown_minutes', 30)))
-    _set(db, 'ai_min_confidence', str(cfg.get('min_confidence', 0.6)))
-    _set(db, 'ai_dry_run', 'true' if cfg.get('dry_run') else 'false')
+    normalized = _normalize_ai_config(cfg or {})
+    _set(db, 'ai_enabled', 'true' if normalized['enabled'] else 'false')
+    _set(db, 'ai_watchlist', ','.join(normalized['watchlist']))
+    _set(db, 'ai_interval_minutes', str(normalized['interval_minutes']))
+    _set(db, 'ai_max_trades_per_day', str(normalized['max_trades_per_day']))
+    _set(db, 'ai_cooldown_minutes', str(normalized['cooldown_minutes']))
+    _set(db, 'ai_min_confidence', str(normalized['min_confidence']))
+    _set(db, 'ai_dry_run', 'true' if normalized['dry_run'] else 'false')
     db.commit()

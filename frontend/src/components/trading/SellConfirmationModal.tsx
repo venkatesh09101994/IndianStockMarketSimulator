@@ -53,6 +53,20 @@ export const SellConfirmationModal: React.FC<SellConfirmationModalProps> = ({
     }
   }, [holding, isOpen]);
 
+  React.useEffect(() => {
+    if (!isOpen || !holding) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen, holding, onClose]);
+
   if (!isOpen || !holding) return null;
 
   const currentPrice = holding.current_price;
@@ -137,7 +151,12 @@ export const SellConfirmationModal: React.FC<SellConfirmationModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-900/60 backdrop-blur-sm animate-fade-in select-none">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Sell confirmation for ${holding.symbol}`}
+        className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden"
+      >
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
@@ -158,6 +177,7 @@ export const SellConfirmationModal: React.FC<SellConfirmationModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close sell confirmation"
             className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <X className="w-4 h-4" />

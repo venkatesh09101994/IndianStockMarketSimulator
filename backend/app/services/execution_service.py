@@ -10,14 +10,34 @@ from app.models.position import Position
 from app.models.wallet import WalletTransaction
 from app.services.market_clock import get_ist_now
 from app.services.charges import compute_charges
+from app.services.trading_lock import synchronized
 
 logger = logging.getLogger(__name__)
 
-def execute_order(db: Session, order: Order, fill_price: int, reason: str = 'USER') -> Trade:
+
+@synchronized
+def execute_order(
+    db: Session,
+    order: Order,
+    fill_price: int,
+    reason: str = 'USER',
+    trade_date: str | None = None,
+) -> Trade:
     # A fill moves cash, holdings and ledger rows. Never allow the same order
     # to be executed twice (e.g. overlapping scheduler ticks or a manual retry).
     if order.status != 'PENDING':
         raise ValueError(f'Order #{order.id} is already {order.status}')
+
+    # Claim the order atomically in the database. The in-memory object can be
+    # stale (another session may have cancelled or expired it since it was
+    # loaded); a conditional UPDATE ensures only one caller can fill it.
+    claimed = (
+        db.query(Order)
+        .filter(Order.id == order.id, Order.status == 'PENDING')
+        .update({Order.status: 'EXECUTING'}, synchronize_session=False)
+    )
+    if not claimed:
+        raise ValueError(f'Order #{order.id} is no longer pending')
 
     account = db.query(Account).filter(Account.user_id == order.user_id).first()
     if not account:
@@ -134,17 +154,20 @@ def execute_order(db: Session, order: Order, fill_price: int, reason: str = 'USE
             ))
             order.blocked_amount = 0
 
+        # Stale-position cleanup closes a position booked on an earlier day,
+        # so it must target that day's row instead of opening a new one today.
+        position_date = trade_date or today_ist
         position = db.query(Position).filter(
             Position.user_id == user_id,
             Position.stock_id == order.stock_id,
-            Position.trade_date == today_ist
+            Position.trade_date == position_date
         ).first()
 
         if not position:
             position = Position(
                 user_id=user_id,
                 stock_id=order.stock_id,
-                trade_date=today_ist,
+                trade_date=position_date,
                 net_quantity=0,
                 avg_price=0,
                 margin_blocked=0,

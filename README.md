@@ -9,6 +9,11 @@
 
 > An authentic paper trading simulator for the Indian Stock Market (NSE / NIFTY 50 and beyond). Practice trading stocks with near real-time (15-minute delayed) market prices, genuine volatility, intraday leverage, and realistic brokerage accounting with zero financial risk.
 
+> **For AI coding agents:** start with [`AGENTS.md`](AGENTS.md). The `docs/memory-graph/`
+> folder is a compact, progressive-disclosure map of the codebase (architecture, API,
+> data model, frontend, runtime rules, AI, ops) with a generated `graph.json`, so models
+> can load only what they need instead of scanning the whole repo.
+
 
 
 ## 🚀 Key Features

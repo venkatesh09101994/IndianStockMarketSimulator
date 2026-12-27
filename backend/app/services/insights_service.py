@@ -1,10 +1,10 @@
 from typing import List
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from app.models.stock import Stock
 from app.schemas.insights import InsightStock, SectorPerfOut, InsightsResponse
 
 def get_market_insights(db: Session) -> InsightsResponse:
-    stocks = db.query(Stock).filter(Stock.is_active == True).all()
+    stocks = db.query(Stock).options(joinedload(Stock.quote)).filter(Stock.is_active == True).all()
 
     items: List[InsightStock] = []
     sector_changes: dict = {}

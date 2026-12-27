@@ -1,0 +1,3881 @@
+{
+  "schema": "project-memory-graph/v1",
+  "generator": "scripts/build_memory_graph.py",
+  "project": {
+    "name": "Indian Stock Market Simulator",
+    "version": "1.1.1",
+    "stack": "FastAPI + SQLAlchemy/SQLite + APScheduler + React 19/Vite/TypeScript/Tailwind",
+    "domain": "NSE paper trading simulator (virtual money, real delayed quotes)",
+    "money_unit": "integer paise (1 rupee = 100 paise) in DB and backend"
+  },
+  "entrypoints": [
+    {
+      "path": "run.py",
+      "role": "Desktop EXE launcher (pywebview window, maximized)"
+    },
+    {
+      "path": "backend/app/main.py",
+      "role": "FastAPI application + lifespan"
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "role": "API router aggregation (/api)"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "role": "React entrypoint"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "role": "Route table"
+    },
+    {
+      "path": "build_exe.py",
+      "role": "Portable EXE build"
+    }
+  ],
+  "stats": {
+    "source_files": 110,
+    "all_files": 147,
+    "edges": 347,
+    "endpoints": 49,
+    "tables": 15,
+    "routes": 13,
+    "jobs": 9,
+    "total_loc": 18420
+  },
+  "hotspots": [
+    {
+      "file": "backend/app/db.py",
+      "imported_by": 19
+    },
+    {
+      "file": "backend/app/models/stock.py",
+      "imported_by": 18
+    },
+    {
+      "file": "frontend/src/api/client.ts",
+      "imported_by": 18
+    },
+    {
+      "file": "backend/app/models/user.py",
+      "imported_by": 16
+    },
+    {
+      "file": "backend/app/services/market_clock.py",
+      "imported_by": 13
+    },
+    {
+      "file": "backend/app/config.py",
+      "imported_by": 12
+    },
+    {
+      "file": "backend/app/models/account.py",
+      "imported_by": 11
+    },
+    {
+      "file": "backend/app/api/deps.py",
+      "imported_by": 10
+    },
+    {
+      "file": "backend/app/models/order.py",
+      "imported_by": 10
+    },
+    {
+      "file": "backend/app/models/wallet.py",
+      "imported_by": 10
+    },
+    {
+      "file": "backend/app/models/holding.py",
+      "imported_by": 8
+    },
+    {
+      "file": "frontend/src/store/useAuthStore.ts",
+      "imported_by": 8
+    }
+  ],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/account/reset",
+      "function": "reset_user_account",
+      "file": "backend/app/api/admin.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/replay/start",
+      "function": "start_replay",
+      "file": "backend/app/api/admin.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/replay/stop",
+      "function": "stop_replay",
+      "file": "backend/app/api/admin.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/accuracy",
+      "function": "accuracy",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/analyze",
+      "function": "analyze_endpoint",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/config",
+      "function": "get_config",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/config",
+      "function": "update_config",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/debate",
+      "function": "debate_endpoint",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/evaluate",
+      "function": "evaluate_outcomes",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/execute",
+      "function": "execute_endpoint",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/history",
+      "function": "history",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ai/status",
+      "function": "status",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ai/test-connection",
+      "function": "test_connection",
+      "file": "backend/app/api/ai.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "function": "login",
+      "file": "backend/app/api/auth.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "function": "logout",
+      "file": "backend/app/api/auth.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "function": "me",
+      "file": "backend/app/api/auth.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "function": "signup",
+      "file": "backend/app/api/auth.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/backtest/run",
+      "function": "run",
+      "file": "backend/app/api/backtest.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/graph/build",
+      "function": "build",
+      "file": "backend/app/api/graph.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/graph/full",
+      "function": "full",
+      "file": "backend/app/api/graph.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/graph/neighbors/{symbol}",
+      "function": "get_neighbors",
+      "file": "backend/app/api/graph.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/graph/stats",
+      "function": "stats",
+      "file": "backend/app/api/graph.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/insights",
+      "function": "insights",
+      "file": "backend/app/api/insights.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/insights/movers",
+      "function": "insights",
+      "file": "backend/app/api/insights.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/market/refresh",
+      "function": "refresh_market_data",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/status",
+      "function": "get_market_status",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/market/ticker",
+      "function": "get_market_ticker",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/orders",
+      "function": "list_orders",
+      "file": "backend/app/api/orders.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders",
+      "function": "create_order",
+      "file": "backend/app/api/orders.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/orders/{order_id}",
+      "function": "cancel_existing_order",
+      "file": "backend/app/api/orders.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/allocation",
+      "function": "allocation",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/benchmark",
+      "function": "benchmark",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/export/holdings",
+      "function": "export_holdings",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/export/trades",
+      "function": "export_trades",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/holdings",
+      "function": "holdings",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/positions",
+      "function": "positions",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/snapshots",
+      "function": "snapshots",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/summary",
+      "function": "summary",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/trades",
+      "function": "trades",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/portfolio/wallet",
+      "function": "wallet_history",
+      "file": "backend/app/api/portfolio.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stocks",
+      "function": "get_stocks",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stocks/add",
+      "function": "add_stock_endpoint",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stocks/compare",
+      "function": "compare_stocks",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stocks/search/online",
+      "function": "search_stocks_online",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stocks/{symbol}",
+      "function": "get_stock_detail",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stocks/{symbol}/history",
+      "function": "get_stock_history",
+      "file": "backend/app/api/stocks.py"
+    },
+    {
+      "method": "GET",
+      "path": "/api/watchlist",
+      "function": "get_watchlist",
+      "file": "backend/app/api/watchlist.py"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/watchlist/{symbol}",
+      "function": "remove_from_watchlist",
+      "file": "backend/app/api/watchlist.py"
+    },
+    {
+      "method": "POST",
+      "path": "/api/watchlist/{symbol}",
+      "function": "add_to_watchlist",
+      "file": "backend/app/api/watchlist.py"
+    }
+  ],
+  "tables": [
+    {
+      "name": "accounts",
+      "model": "Account",
+      "file": "backend/app/models/account.py",
+      "columns": 9,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        }
+      ]
+    },
+    {
+      "name": "ai_decisions",
+      "model": "AIDecision",
+      "file": "backend/app/models/ai_decision.py",
+      "columns": 19,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        }
+      ]
+    },
+    {
+      "name": "app_state",
+      "model": "AppState",
+      "file": "backend/app/models/app_state.py",
+      "columns": 3,
+      "foreign_keys": []
+    },
+    {
+      "name": "holdings",
+      "model": "Holding",
+      "file": "backend/app/models/holding.py",
+      "columns": 10,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        },
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    },
+    {
+      "name": "latest_quotes",
+      "model": "LatestQuote",
+      "file": "backend/app/models/stock.py",
+      "columns": 18,
+      "foreign_keys": [
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    },
+    {
+      "name": "market_holidays",
+      "model": "MarketHoliday",
+      "file": "backend/app/models/holiday.py",
+      "columns": 4,
+      "foreign_keys": []
+    },
+    {
+      "name": "orders",
+      "model": "Order",
+      "file": "backend/app/models/order.py",
+      "columns": 24,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        },
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    },
+    {
+      "name": "portfolio_snapshots",
+      "model": "PortfolioSnapshot",
+      "file": "backend/app/models/snapshot.py",
+      "columns": 11,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        }
+      ]
+    },
+    {
+      "name": "positions",
+      "model": "Position",
+      "file": "backend/app/models/position.py",
+      "columns": 14,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        },
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    },
+    {
+      "name": "price_history",
+      "model": "PriceHistory",
+      "file": "backend/app/models/stock.py",
+      "columns": 12,
+      "foreign_keys": [
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    },
+    {
+      "name": "stocks",
+      "model": "Stock",
+      "file": "backend/app/models/stock.py",
+      "columns": 21,
+      "foreign_keys": []
+    },
+    {
+      "name": "trades",
+      "model": "Trade",
+      "file": "backend/app/models/trade.py",
+      "columns": 18,
+      "foreign_keys": [
+        {
+          "column": "order_id",
+          "references": "orders.id"
+        },
+        {
+          "column": "user_id",
+          "references": "users.id"
+        },
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "model": "User",
+      "file": "backend/app/models/user.py",
+      "columns": 14,
+      "foreign_keys": []
+    },
+    {
+      "name": "wallet_transactions",
+      "model": "WalletTransaction",
+      "file": "backend/app/models/wallet.py",
+      "columns": 11,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        }
+      ]
+    },
+    {
+      "name": "watchlist_items",
+      "model": "WatchlistItem",
+      "file": "backend/app/models/watchlist.py",
+      "columns": 8,
+      "foreign_keys": [
+        {
+          "column": "user_id",
+          "references": "users.id"
+        },
+        {
+          "column": "stock_id",
+          "references": "stocks.id"
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "path": "/",
+      "component": "Dashboard"
+    },
+    {
+      "path": "/ai-trader",
+      "component": "AITrader"
+    },
+    {
+      "path": "/backtest",
+      "component": "Backtest"
+    },
+    {
+      "path": "/insights",
+      "component": "Insights"
+    },
+    {
+      "path": "/knowledge-graph",
+      "component": "KnowledgeGraph"
+    },
+    {
+      "path": "/orders",
+      "component": "Orders"
+    },
+    {
+      "path": "/portfolio",
+      "component": "Portfolio"
+    },
+    {
+      "path": "/settings",
+      "component": "Settings"
+    },
+    {
+      "path": "/stock/:symbol",
+      "component": "StockDetail"
+    },
+    {
+      "path": "/stocks",
+      "component": "StocksScreener"
+    },
+    {
+      "path": "/stocks/:symbol",
+      "component": "StockDetail"
+    },
+    {
+      "path": "/trade/:symbol",
+      "component": "TradePage"
+    },
+    {
+      "path": "/watchlist",
+      "component": "Watchlist"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "ai_auto_trader",
+      "function": "job_ai_auto_trader",
+      "trigger": "IntervalTrigger(minutes=5)"
+    },
+    {
+      "id": "daily_snapshot",
+      "function": "job_snapshots",
+      "trigger": "CronTrigger(day_of_week='mon-fri', hour=15, minute=35)"
+    },
+    {
+      "id": "expire_day_orders",
+      "function": "job_expire_day_orders",
+      "trigger": "CronTrigger(day_of_week='mon-fri', hour=15, minute=30)"
+    },
+    {
+      "id": "order_engine",
+      "function": "job_order_engine",
+      "trigger": "IntervalTrigger(seconds=settings.ORDER_ENGINE_SECONDS)"
+    },
+    {
+      "id": "purge_minute_candles",
+      "function": "job_purge_minute_candles",
+      "trigger": "CronTrigger(hour=2, minute=0)"
+    },
+    {
+      "id": "refresh_company_info",
+      "function": "job_refresh_company_info",
+      "trigger": "CronTrigger(day_of_week='mon-fri', hour=16, minute=30)"
+    },
+    {
+      "id": "refresh_daily_history",
+      "function": "job_refresh_daily_history",
+      "trigger": "CronTrigger(day_of_week='mon-fri', hour=16, minute=0)"
+    },
+    {
+      "id": "refresh_quotes",
+      "function": "job_refresh_quotes",
+      "trigger": "IntervalTrigger(seconds=settings.PRICE_REFRESH_SECONDS)"
+    },
+    {
+      "id": "square_off_mis",
+      "function": "job_square_off",
+      "trigger": "CronTrigger(day_of_week='mon-fri', hour=15, minute=15)"
+    }
+  ],
+  "settings": {
+    "JWT_SECRET": "stock-sim-jwt-secret-key-3289047239084723",
+    "JWT_ALGORITHM": "HS256",
+    "ACCESS_TOKEN_EXPIRE_MINUTES": 43200,
+    "DATABASE_URL": "sqlite:///./stock_sim.db",
+    "STARTING_CASH_PAISE": 100000000,
+    "MIS_MARGIN_PERCENT": 20,
+    "FLAT_FEE_PAISE": 0,
+    "PRICE_REFRESH_SECONDS": 60,
+    "ORDER_ENGINE_SECONDS": 60,
+    "MARKET_OPEN": "09:15",
+    "MARKET_CLOSE": "15:30",
+    "MIS_SQUARE_OFF_TIME": "15:15",
+    "MIS_CUTOFF_NEW_ORDERS": "15:15",
+    "REPLAY_MODE": false,
+    "REPLAY_SPEED_SECONDS": 2,
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000",
+    "TESTING": false,
+    "ALLOW_ANONYMOUS": true,
+    "COOKIE_SECURE": false,
+    "LLM_BASE_URL": "http://localhost:11434/v1",
+    "LLM_API_KEY": "ollama",
+    "LLM_MODEL": "llama3.1"
+  },
+  "nodes": [
+    {
+      "id": ".cursor/rules/memory-graph.mdc",
+      "layer": "root",
+      "kind": "config",
+      "loc": 27
+    },
+    {
+      "id": ".env.example",
+      "layer": "root",
+      "kind": "config",
+      "loc": 48
+    },
+    {
+      "id": ".github/copilot-instructions.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 20,
+      "purpose": "GitHub Copilot instructions"
+    },
+    {
+      "id": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 24
+    },
+    {
+      "id": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 15
+    },
+    {
+      "id": ".gitignore",
+      "layer": "root",
+      "kind": "config",
+      "loc": 48
+    },
+    {
+      "id": "AGENTS.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 100,
+      "purpose": "AI entrypoint: reading map, invariants, commands."
+    },
+    {
+      "id": "architecture.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 505,
+      "purpose": "Original design blueprint and phase plan (historical reference)."
+    },
+    {
+      "id": "backend/app/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 1
+    },
+    {
+      "id": "backend/app/api/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 23,
+      "purpose": "Aggregates every router under the /api prefix."
+    },
+    {
+      "id": "backend/app/api/admin.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 93,
+      "purpose": "Replay-mode toggles and account reset with custom capital.",
+      "symbols": [
+        "DEFAULT_RESET_PAISE",
+        "MIN_RESET_RUPEES",
+        "MAX_RESET_RUPEES",
+        "start_replay",
+        "stop_replay",
+        "reset_user_account"
+      ]
+    },
+    {
+      "id": "backend/app/api/ai.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 184,
+      "purpose": "AI analyze/execute/config/test/debate/evaluate/accuracy/status endpoints.",
+      "symbols": [
+        "_resolve_test_connection",
+        "analyze_endpoint",
+        "execute_endpoint",
+        "history",
+        "get_config",
+        "update_config",
+        "test_connection",
+        "debate_endpoint",
+        "evaluate_outcomes",
+        "accuracy",
+        "status"
+      ]
+    },
+    {
+      "id": "backend/app/api/auth.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 98,
+      "purpose": "Signup, login, logout and current-user endpoints.",
+      "symbols": [
+        "user_to_out",
+        "signup",
+        "login",
+        "logout",
+        "me"
+      ]
+    },
+    {
+      "id": "backend/app/api/backtest.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 25,
+      "purpose": "Strategy backtest endpoint.",
+      "symbols": [
+        "run"
+      ]
+    },
+    {
+      "id": "backend/app/api/deps.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 95,
+      "purpose": "Shared dependencies: DB session and current user (anonymous fallback).",
+      "symbols": [
+        "get_db",
+        "DEFAULT_USER_EMAIL",
+        "_get_or_create_default_user",
+        "get_current_user",
+        "get_optional_current_user"
+      ]
+    },
+    {
+      "id": "backend/app/api/graph.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 33,
+      "purpose": "Stock knowledge-graph build/stats/neighbors/full endpoints.",
+      "symbols": [
+        "build",
+        "stats",
+        "get_neighbors",
+        "full"
+      ]
+    },
+    {
+      "id": "backend/app/api/insights.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 12,
+      "purpose": "Market movers/insights endpoint.",
+      "symbols": [
+        "insights"
+      ]
+    },
+    {
+      "id": "backend/app/api/orders.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 80,
+      "purpose": "Place, list and cancel paper-trading orders.",
+      "symbols": [
+        "order_to_out",
+        "create_order",
+        "list_orders",
+        "cancel_existing_order"
+      ]
+    },
+    {
+      "id": "backend/app/api/portfolio.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 216,
+      "purpose": "Summary, holdings, positions, trades, allocation, snapshots, wallet, CSV exports, benchmark.",
+      "symbols": [
+        "summary",
+        "holdings",
+        "positions",
+        "trades",
+        "allocation",
+        "snapshots",
+        "wallet_history",
+        "export_trades",
+        "export_holdings",
+        "benchmark"
+      ]
+    },
+    {
+      "id": "backend/app/api/stocks.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 415,
+      "purpose": "Stock list/detail/history/compare/search/add plus market refresh/status/ticker.",
+      "symbols": [
+        "_BACKFILL_COOLDOWN_SECONDS",
+        "_should_backfill",
+        "_as_utc",
+        "quote_to_out",
+        "get_stocks",
+        "compare_stocks",
+        "search_stocks_online",
+        "add_stock_endpoint",
+        "get_stock_detail",
+        "_candle_out",
+        "_load_daily_candles",
+        "_load_intraday_candles",
+        "_looks_synthetic",
+        "_intraday_history",
+        "_DAILY_LOOKBACK_DAYS",
+        "_MIN_CANDLES",
+        "_daily_history",
+        "get_stock_history",
+        "refresh_market_data",
+        "get_market_status",
+        "get_market_ticker"
+      ]
+    },
+    {
+      "id": "backend/app/api/watchlist.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 74,
+      "purpose": "Watchlist list/add/remove.",
+      "symbols": [
+        "get_watchlist",
+        "add_to_watchlist",
+        "remove_from_watchlist"
+      ]
+    },
+    {
+      "id": "backend/app/config.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 58,
+      "purpose": "Env-backed Settings (cash, margin, market hours, auth, LLM defaults).",
+      "symbols": [
+        "_env_file",
+        "Settings"
+      ]
+    },
+    {
+      "id": "backend/app/db.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 56,
+      "purpose": "SQLAlchemy engine/session; SQLite path resolution + WAL/busy_timeout pragmas.",
+      "symbols": [
+        "get_db"
+      ]
+    },
+    {
+      "id": "backend/app/db_migrate.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 72,
+      "purpose": "Additive SQLite migrations for columns/indexes added after v1.",
+      "symbols": [
+        "_ADDITIONS",
+        "_UNIQUE_INDEXES",
+        "run_migrations"
+      ]
+    },
+    {
+      "id": "backend/app/jobs/scheduler.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 253,
+      "purpose": "APScheduler jobs: quotes, order engine, square-off, snapshots, AI, history, expiry.",
+      "symbols": [
+        "_is_same_ist_day",
+        "job_refresh_quotes",
+        "job_order_engine",
+        "job_square_off",
+        "job_snapshots",
+        "job_ai_auto_trader",
+        "job_expire_day_orders",
+        "job_refresh_daily_history",
+        "job_refresh_company_info",
+        "job_purge_minute_candles",
+        "start_scheduler"
+      ]
+    },
+    {
+      "id": "backend/app/main.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 159,
+      "purpose": "FastAPI app, lifespan startup (seed/migrate/refresh/expiry), security headers, SPA serving.",
+      "symbols": [
+        "get_frontend_dist",
+        "lifespan",
+        "add_security_headers",
+        "health"
+      ]
+    },
+    {
+      "id": "backend/app/models/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 33
+    },
+    {
+      "id": "backend/app/models/account.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 17,
+      "purpose": "accounts: cash, starting balance, realized P&L (paise).",
+      "symbols": [
+        "Account"
+      ]
+    },
+    {
+      "id": "backend/app/models/ai_decision.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 27,
+      "purpose": "ai_decisions: analysis, debate, execution and outcome scoring.",
+      "symbols": [
+        "AIDecision"
+      ]
+    },
+    {
+      "id": "backend/app/models/app_state.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 8,
+      "purpose": "app_state: key/value runtime flags (replay, AI config).",
+      "symbols": [
+        "AppState"
+      ]
+    },
+    {
+      "id": "backend/app/models/base.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 3
+    },
+    {
+      "id": "backend/app/models/holding.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 21,
+      "purpose": "holdings: CNC positions per user+stock.",
+      "symbols": [
+        "Holding"
+      ]
+    },
+    {
+      "id": "backend/app/models/holiday.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 9,
+      "purpose": "market_holidays: NSE holiday dates.",
+      "symbols": [
+        "MarketHoliday"
+      ]
+    },
+    {
+      "id": "backend/app/models/order.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 38,
+      "purpose": "orders: lifecycle, prices, validity, expiry, blocked funds.",
+      "symbols": [
+        "Order"
+      ]
+    },
+    {
+      "id": "backend/app/models/position.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 25,
+      "purpose": "positions: per-day MIS long/short with margin.",
+      "symbols": [
+        "Position"
+      ]
+    },
+    {
+      "id": "backend/app/models/snapshot.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 21,
+      "purpose": "portfolio_snapshots: daily equity curve.",
+      "symbols": [
+        "PortfolioSnapshot"
+      ]
+    },
+    {
+      "id": "backend/app/models/stock.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 70,
+      "purpose": "stocks, latest_quotes and price_history tables.",
+      "symbols": [
+        "Stock",
+        "LatestQuote",
+        "PriceHistory"
+      ]
+    },
+    {
+      "id": "backend/app/models/trade.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 30,
+      "purpose": "trades: immutable fills, charges, realized P&L.",
+      "symbols": [
+        "Trade"
+      ]
+    },
+    {
+      "id": "backend/app/models/user.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 22,
+      "purpose": "users table and relationship graph root.",
+      "symbols": [
+        "User"
+      ]
+    },
+    {
+      "id": "backend/app/models/wallet.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 19,
+      "purpose": "wallet_transactions: append-only cash ledger.",
+      "symbols": [
+        "WalletTransaction"
+      ]
+    },
+    {
+      "id": "backend/app/models/watchlist.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 19,
+      "purpose": "watchlist_items: user+stock unique rows.",
+      "symbols": [
+        "WatchlistItem"
+      ]
+    },
+    {
+      "id": "backend/app/providers/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 9,
+      "symbols": [
+        "get_active_provider"
+      ]
+    },
+    {
+      "id": "backend/app/providers/base.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 26,
+      "purpose": "PriceProvider interface (quotes/history/company info).",
+      "symbols": [
+        "PriceProvider"
+      ]
+    },
+    {
+      "id": "backend/app/providers/replay_provider.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 71,
+      "purpose": "Replays stored candles as live quotes, falling back to yfinance."
+    },
+    {
+      "id": "backend/app/providers/yfinance_provider.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 138,
+      "purpose": "yfinance implementation of PriceProvider, converts to paise.",
+      "symbols": [
+        "YFinanceProvider"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 5,
+      "purpose": "Pydantic schema package."
+    },
+    {
+      "id": "backend/app/schemas/admin.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 15,
+      "symbols": [
+        "ReplayConfig",
+        "AccountResetRequest",
+        "AccountResetResponse"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/auth.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 28,
+      "symbols": [
+        "UserSignup",
+        "UserLogin",
+        "UserOut",
+        "TokenResponse"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/insights.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 31,
+      "symbols": [
+        "InsightStock",
+        "SectorPerfOut",
+        "InsightsResponse"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/order.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 55,
+      "symbols": [
+        "OrderCreate",
+        "OrderOut",
+        "TradeOut"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/portfolio.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 72,
+      "symbols": [
+        "HoldingOut",
+        "PositionOut",
+        "PortfolioSummaryOut",
+        "SectorAllocationOut",
+        "WalletTransactionOut",
+        "SnapshotOut"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/stock.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 81,
+      "symbols": [
+        "LatestQuoteOut",
+        "StockBrief",
+        "StockDetail",
+        "CandleOut",
+        "StockCompareOut",
+        "MarketStatusOut",
+        "TickerItem"
+      ]
+    },
+    {
+      "id": "backend/app/schemas/watchlist.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 8,
+      "symbols": [
+        "WatchlistItemOut"
+      ]
+    },
+    {
+      "id": "backend/app/seed/nifty50.csv",
+      "layer": "backend",
+      "kind": "data",
+      "loc": 103
+    },
+    {
+      "id": "backend/app/seed/seeder.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 199,
+      "purpose": "Idempotent seed of stocks, holidays and the local demo user.",
+      "symbols": [
+        "DEFAULT_STOCK_PRICES",
+        "seed_database"
+      ]
+    },
+    {
+      "id": "backend/app/services/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 5,
+      "purpose": "Service layer package."
+    },
+    {
+      "id": "backend/app/services/agentmemory.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 75,
+      "purpose": "Optional external agentmemory client (recall/remember).",
+      "symbols": [
+        "AGENTMEMORY_URL",
+        "AGENTMEMORY_SECRET",
+        "_headers",
+        "is_available",
+        "recall",
+        "remember"
+      ]
+    },
+    {
+      "id": "backend/app/services/ai_auto_trader.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 101,
+      "purpose": "Scheduled watchlist trading with confidence/trade-count guardrails.",
+      "symbols": [
+        "_trades_today",
+        "_last_executed_for_symbol",
+        "run_auto_trader"
+      ]
+    },
+    {
+      "id": "backend/app/services/ai_config.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 131,
+      "purpose": "DB-backed LLM/AI settings with secret masking.",
+      "symbols": [
+        "_KEYS",
+        "_get",
+        "_set",
+        "_mask_secret",
+        "get_llm_config",
+        "set_llm_config",
+        "_safe_int",
+        "_safe_float",
+        "_normalize_watchlist",
+        "_normalize_ai_config",
+        "get_ai_config",
+        "set_ai_config"
+      ]
+    },
+    {
+      "id": "backend/app/services/ai_trader.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 275,
+      "purpose": "Single-symbol LLM analysis and decision execution.",
+      "symbols": [
+        "_llm",
+        "_get_quote_and_history",
+        "_build_prompt",
+        "analyze",
+        "execute_decision"
+      ]
+    },
+    {
+      "id": "backend/app/services/auth_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 27,
+      "purpose": "bcrypt password hashing and JWT create/decode.",
+      "symbols": [
+        "hash_password",
+        "verify_password",
+        "create_access_token",
+        "decode_access_token"
+      ]
+    },
+    {
+      "id": "backend/app/services/backtest.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 189,
+      "purpose": "SMA-crossover and RSI backtests over stored candles.",
+      "symbols": [
+        "_sma",
+        "_rsi",
+        "run_backtest"
+      ]
+    },
+    {
+      "id": "backend/app/services/charges.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 87,
+      "purpose": "Indian brokerage, STT, exchange/GST/stamp charge model.",
+      "symbols": [
+        "_pct",
+        "compute_charges",
+        "charges_breakdown"
+      ]
+    },
+    {
+      "id": "backend/app/services/execution_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 300,
+      "purpose": "The ONE order-fill transaction: cash, holdings/positions, trade and ledger.",
+      "symbols": [
+        "execute_order"
+      ]
+    },
+    {
+      "id": "backend/app/services/history_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 314,
+      "purpose": "Real candle backfill/upsert, derived quote metrics, retention purge.",
+      "symbols": [
+        "DAILY_PERIOD",
+        "INTRADAY_PERIOD",
+        "INTRADAY_RETENTION_DAYS",
+        "_naive_utc_now",
+        "_as_naive_utc",
+        "_candle_values",
+        "replace_history",
+        "upsert_history",
+        "_close_at_or_before",
+        "recompute_quote_metrics",
+        "backfill_daily_history",
+        "backfill_intraday_history",
+        "refresh_daily_history",
+        "refresh_company_info",
+        "purge_old_minute_candles"
+      ]
+    },
+    {
+      "id": "backend/app/services/insights_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 70,
+      "purpose": "Gainers/losers/momentum scan used by the Insights page.",
+      "symbols": [
+        "get_market_insights"
+      ]
+    },
+    {
+      "id": "backend/app/services/market_clock.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 140,
+      "purpose": "IST clock, market-open checks, holidays and replay mode.",
+      "symbols": [
+        "IST",
+        "MARKET_OPEN_TIME",
+        "MARKET_CLOSE_TIME",
+        "MIS_CUTOFF_TIME",
+        "get_ist_now",
+        "is_within_market_hours",
+        "is_weekend_or_holiday",
+        "check_replay_state_db",
+        "is_replay_mode",
+        "is_market_open",
+        "is_mis_allowed",
+        "get_market_status_details"
+      ]
+    },
+    {
+      "id": "backend/app/services/multi_agent.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 182,
+      "purpose": "Bull/bear/judge multi-agent debate.",
+      "symbols": [
+        "_llm_call",
+        "debate"
+      ]
+    },
+    {
+      "id": "backend/app/services/order_engine.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 136,
+      "purpose": "Fills resting LIMIT/SL-M orders from fresh quotes.",
+      "symbols": [
+        "run_order_engine"
+      ]
+    },
+    {
+      "id": "backend/app/services/order_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 279,
+      "purpose": "Order validation, placement, cancellation and DAY/GTT expiry.",
+      "symbols": [
+        "_next_market_close_utc",
+        "_expiry_for",
+        "place_order",
+        "cancel_order",
+        "reject_pending_order",
+        "expire_pending_orders"
+      ]
+    },
+    {
+      "id": "backend/app/services/portfolio_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 201,
+      "purpose": "P&L, holdings, positions and sector-allocation math.",
+      "symbols": [
+        "_get_today_cnc_net_buys",
+        "get_portfolio_summary",
+        "get_holdings_list",
+        "get_positions_list",
+        "get_sector_allocation"
+      ]
+    },
+    {
+      "id": "backend/app/services/snapshot_service.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 47,
+      "purpose": "Daily portfolio value snapshots.",
+      "symbols": [
+        "take_daily_snapshots"
+      ]
+    },
+    {
+      "id": "backend/app/services/square_off.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 141,
+      "purpose": "MIS auto square-off and startup stale-position cleanup.",
+      "symbols": [
+        "_valid_quote_price",
+        "close_stale_mis_positions",
+        "square_off_mis_positions"
+      ]
+    },
+    {
+      "id": "backend/app/services/stock_graph.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 140,
+      "purpose": "Builds/persists the sector + correlation knowledge graph.",
+      "symbols": [
+        "_data_dir",
+        "GRAPH_PATH",
+        "build_graph",
+        "load_graph",
+        "neighbors",
+        "sector_peers"
+      ]
+    },
+    {
+      "id": "backend/app/services/stock_onboard.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 148,
+      "purpose": "Online symbol search and adding new stocks.",
+      "symbols": [
+        "_normalize",
+        "search_online",
+        "add_stock"
+      ]
+    },
+    {
+      "id": "backend/app/services/trading_lock.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 26,
+      "purpose": "Process-wide RLock + @synchronized decorator serializing cash/order mutations.",
+      "symbols": [
+        "TRADING_LOCK",
+        "synchronized"
+      ]
+    },
+    {
+      "id": "backend/app/utils/__init__.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 0
+    },
+    {
+      "id": "backend/app/utils/time.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 16,
+      "purpose": "Small IST/time helpers.",
+      "symbols": [
+        "to_utc"
+      ]
+    },
+    {
+      "id": "backend/tests/conftest.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 30,
+      "purpose": "Pytest bootstrap: temp DB + TESTING mode (no network or scheduler).",
+      "symbols": [
+        "ROOT",
+        "BACKEND",
+        "_TMP_DIR",
+        "_DB_PATH"
+      ]
+    },
+    {
+      "id": "backend/tests/test_history_and_expiry.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 229,
+      "purpose": "Real-history candle math and order-expiry tests.",
+      "symbols": [
+        "db",
+        "_make_stock",
+        "_add_daily_candles",
+        "test_recompute_quote_metrics_uses_real_candles",
+        "test_replace_history_removes_synthetic_rows",
+        "test_expire_pending_orders_releases_blocked_cash",
+        "_enable_replay",
+        "test_order_rejected_when_no_quote_exists",
+        "test_day_order_expiry_is_next_market_close"
+      ]
+    },
+    {
+      "id": "backend/tests/test_simulation.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 136,
+      "purpose": "End-to-end API flow: auth, order, portfolio, reset.",
+      "symbols": [
+        "test_full_simulation"
+      ]
+    },
+    {
+      "id": "backend/tests/test_trading_safety.py",
+      "layer": "backend",
+      "kind": "python",
+      "loc": 427,
+      "purpose": "Regression tests: stale fills, square-off, SL-M gap, backtest dedupe, AI key safety, validation.",
+      "symbols": [
+        "engine",
+        "db",
+        "_make_user",
+        "_make_stock",
+        "_enable_replay",
+        "_future",
+        "test_execute_order_refuses_order_cancelled_in_another_session",
+        "test_square_off_does_not_invent_price_without_quote",
+        "test_square_off_closes_position_from_previous_session",
+        "test_sl_m_gap_insufficient_funds_rejects_and_releases_block",
+        "test_limit_buy_fills_when_price_crosses_limit",
+        "test_cancel_pending_order_releases_blocked_cash",
+        "test_backtest_backfill_does_not_duplicate_candles",
+        "test_test_connection_never_leaks_stored_key_to_other_host",
+        "test_ai_config_ignores_invalid_numbers",
+        "test_backtest_rejects_bad_params"
+      ]
+    },
+    {
+      "id": "build_exe.py",
+      "layer": "root",
+      "kind": "python",
+      "loc": 28,
+      "purpose": "Builds the frontend then packages the one-file Windows EXE with PyInstaller.",
+      "symbols": [
+        "ROOT",
+        "FRONTEND",
+        "SPEC",
+        "run"
+      ]
+    },
+    {
+      "id": "CLAUDE.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 30,
+      "purpose": "CLAUDE.md"
+    },
+    {
+      "id": "CONTRIBUTING.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 30,
+      "purpose": "Contributing"
+    },
+    {
+      "id": "docs/ci-workflow.yml",
+      "layer": "docs",
+      "kind": "yaml",
+      "loc": 41,
+      "purpose": "CI workflow template (copy to .github/workflows/ci.yml with a workflow-scoped token)."
+    },
+    {
+      "id": "docs/memory-graph/01-system.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 110,
+      "purpose": "01 \u2014 System"
+    },
+    {
+      "id": "docs/memory-graph/02-backend.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 115,
+      "purpose": "02 \u2014 Backend"
+    },
+    {
+      "id": "docs/memory-graph/03-data-model.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 102,
+      "purpose": "03 \u2014 Data model"
+    },
+    {
+      "id": "docs/memory-graph/04-api.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 115,
+      "purpose": "04 \u2014 API"
+    },
+    {
+      "id": "docs/memory-graph/05-frontend.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 98,
+      "purpose": "05 \u2014 Frontend"
+    },
+    {
+      "id": "docs/memory-graph/06-runtime-rules.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 130,
+      "purpose": "06 \u2014 Runtime rules"
+    },
+    {
+      "id": "docs/memory-graph/07-ai.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 124,
+      "purpose": "07 \u2014 AI features"
+    },
+    {
+      "id": "docs/memory-graph/08-ops.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 142,
+      "purpose": "08 \u2014 Ops (run, test, build, ship)"
+    },
+    {
+      "id": "docs/memory-graph/09-conventions.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 100,
+      "purpose": "09 \u2014 Conventions & gotchas"
+    },
+    {
+      "id": "docs/memory-graph/10-change-map.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 97,
+      "purpose": "10 \u2014 Change map"
+    },
+    {
+      "id": "docs/memory-graph/README.md",
+      "layer": "docs",
+      "kind": "markdown",
+      "loc": 74,
+      "purpose": "Project Memory Graph"
+    },
+    {
+      "id": "docs/memory-graph-workflow.yml",
+      "layer": "docs",
+      "kind": "yaml",
+      "loc": 17,
+      "purpose": "Memory-graph freshness workflow template (copy to .github/workflows/ with a workflow-scoped token)."
+    },
+    {
+      "id": "frontend/.gitignore",
+      "layer": "frontend",
+      "kind": "config",
+      "loc": 24
+    },
+    {
+      "id": "frontend/.oxlintrc.json",
+      "layer": "frontend",
+      "kind": "json",
+      "loc": 8
+    },
+    {
+      "id": "frontend/index.html",
+      "layer": "frontend",
+      "kind": "html",
+      "loc": 13
+    },
+    {
+      "id": "frontend/package.json",
+      "layer": "frontend",
+      "kind": "json",
+      "loc": 39
+    },
+    {
+      "id": "frontend/postcss.config.js",
+      "layer": "frontend",
+      "kind": "javascript",
+      "loc": 5
+    },
+    {
+      "id": "frontend/src/api/client.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 42,
+      "purpose": "Axios instance (baseURL /api, credentials, token + 401 retry)."
+    },
+    {
+      "id": "frontend/src/App.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 83,
+      "purpose": "React Router tree and startup market refresh."
+    },
+    {
+      "id": "frontend/src/components/charts/StockAreaChart.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 296,
+      "purpose": "Price chart with timeframe/mode toggles and states."
+    },
+    {
+      "id": "frontend/src/components/common/CompanyLogo.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 198,
+      "purpose": "Deterministic symbol badge/logo."
+    },
+    {
+      "id": "frontend/src/components/common/SMLogo.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 66,
+      "purpose": "App logo mark."
+    },
+    {
+      "id": "frontend/src/components/layout/Layout.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 22,
+      "purpose": "Sidebar + topbar + ticker shell."
+    },
+    {
+      "id": "frontend/src/components/layout/Sidebar.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 88,
+      "purpose": "Icon navigation rail."
+    },
+    {
+      "id": "frontend/src/components/layout/TickerBar.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 93,
+      "purpose": "Scrolling price ticker."
+    },
+    {
+      "id": "frontend/src/components/layout/Topbar.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 423,
+      "purpose": "Search, market status, notifications, balance."
+    },
+    {
+      "id": "frontend/src/components/trading/OrderModal.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 553,
+      "purpose": "Quick buy/sell modal with charge estimate."
+    },
+    {
+      "id": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 397,
+      "purpose": "Sell quantity + realized P&L receipt."
+    },
+    {
+      "id": "frontend/src/index.css",
+      "layer": "frontend",
+      "kind": "css",
+      "loc": 54
+    },
+    {
+      "id": "frontend/src/main.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 22,
+      "purpose": "React root + TanStack Query client."
+    },
+    {
+      "id": "frontend/src/pages/AITrader.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 478,
+      "purpose": "AI status, analysis history, accuracy and trigger controls."
+    },
+    {
+      "id": "frontend/src/pages/Backtest.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 137,
+      "purpose": "Strategy backtest form and equity curve."
+    },
+    {
+      "id": "frontend/src/pages/Dashboard.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 452,
+      "purpose": "Portfolio overview, holdings/positions cards, insights."
+    },
+    {
+      "id": "frontend/src/pages/Insights.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 143,
+      "purpose": "Market movers and sector heatmap."
+    },
+    {
+      "id": "frontend/src/pages/KnowledgeGraph.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 487,
+      "purpose": "Force-directed stock relationship graph."
+    },
+    {
+      "id": "frontend/src/pages/Login.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 323,
+      "purpose": "Optional login/signup screen (anonymous mode still works)."
+    },
+    {
+      "id": "frontend/src/pages/Orders.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 188,
+      "purpose": "Order book with status filters and cancellation."
+    },
+    {
+      "id": "frontend/src/pages/Portfolio.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 643,
+      "purpose": "Holdings, positions, allocation and performance."
+    },
+    {
+      "id": "frontend/src/pages/Settings.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 383,
+      "purpose": "Replay mode, reset funds (custom amount), LLM and AI trader config."
+    },
+    {
+      "id": "frontend/src/pages/StockDetail.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 562,
+      "purpose": "Quote, chart, key stats, watchlist and trade actions."
+    },
+    {
+      "id": "frontend/src/pages/StocksScreener.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 336,
+      "purpose": "Stock table with search/sector/sort, watchlist and order modal."
+    },
+    {
+      "id": "frontend/src/pages/TradePage.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 424,
+      "purpose": "Order ticket (market/limit/SL, CNC/MIS)."
+    },
+    {
+      "id": "frontend/src/pages/Watchlist.tsx",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 134,
+      "purpose": "Saved symbols with quick trade/remove."
+    },
+    {
+      "id": "frontend/src/store/useAuthStore.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 89,
+      "purpose": "Zustand auth/user/balance state with 401-safe checks."
+    },
+    {
+      "id": "frontend/src/store/useNotificationStore.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 138,
+      "purpose": "Local notifications (day close etc.) persisted to localStorage."
+    },
+    {
+      "id": "frontend/src/utils/charges.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 31,
+      "purpose": "Frontend charge estimate mirroring backend charges."
+    },
+    {
+      "id": "frontend/src/utils/datetime.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 66,
+      "purpose": "IST date/time parsing and relative formatting."
+    },
+    {
+      "id": "frontend/src/utils/format.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 22
+    },
+    {
+      "id": "frontend/tailwind.config.js",
+      "layer": "frontend",
+      "kind": "javascript",
+      "loc": 33
+    },
+    {
+      "id": "frontend/tsconfig.app.json",
+      "layer": "frontend",
+      "kind": "json",
+      "loc": 26
+    },
+    {
+      "id": "frontend/tsconfig.json",
+      "layer": "frontend",
+      "kind": "json",
+      "loc": 7
+    },
+    {
+      "id": "frontend/tsconfig.node.json",
+      "layer": "frontend",
+      "kind": "json",
+      "loc": 23
+    },
+    {
+      "id": "frontend/vite.config.ts",
+      "layer": "frontend",
+      "kind": "typescript",
+      "loc": 16
+    },
+    {
+      "id": "LICENSE",
+      "layer": "root",
+      "kind": "config",
+      "loc": 21
+    },
+    {
+      "id": "llms.txt",
+      "layer": "root",
+      "kind": "config",
+      "loc": 33
+    },
+    {
+      "id": "README.md",
+      "layer": "root",
+      "kind": "markdown",
+      "loc": 257,
+      "purpose": "\ud83d\udcc8 Indian Stock Market Simulator"
+    },
+    {
+      "id": "requirements.txt",
+      "layer": "root",
+      "kind": "config",
+      "loc": 45
+    },
+    {
+      "id": "run.py",
+      "layer": "root",
+      "kind": "python",
+      "loc": 120,
+      "purpose": "Desktop launcher: runs uvicorn in a thread and opens a maximized pywebview window.",
+      "symbols": [
+        "FROZEN",
+        "LAUNCH_DIR",
+        "SERVER_PORT",
+        "APP_URL",
+        "_choose_port",
+        "run_server",
+        "wait_for_server"
+      ]
+    },
+    {
+      "id": "scripts/build_memory_graph.py",
+      "layer": "tooling",
+      "kind": "python",
+      "loc": 737,
+      "purpose": "Generates graph.json and 00-index.generated.md; --check verifies freshness.",
+      "symbols": [
+        "ROOT",
+        "DOCS",
+        "GRAPH_FILE",
+        "INDEX_FILE",
+        "SKIP_DIRS",
+        "SKIP_SUFFIXES",
+        "SKIP_NAMES",
+        "PURPOSE",
+        "ENTRYPOINTS",
+        "kind_of",
+        "layer_of",
+        "iter_source_files",
+        "line_count",
+        "first_heading",
+        "module_index",
+        "resolve_py_module",
+        "python_edges",
+        "TS_IMPORT_RE",
+        "TS_SUFFIXES",
+        "resolve_ts",
+        "ts_edges",
+        "python_symbols",
+        "collect_api_endpoints",
+        "collect_tables",
+        "collect_routes",
+        "collect_jobs",
+        "keyword_literal",
+        "collect_settings",
+        "project_version",
+        "build_graph"
+      ]
+    },
+    {
+      "id": "StockMarketSimulator.spec",
+      "layer": "root",
+      "kind": "config",
+      "loc": 129,
+      "purpose": "PyInstaller spec bundling backend, frontend, .env and seed data."
+    },
+    {
+      "id": "update_indian_stocks.py",
+      "layer": "root",
+      "kind": "python",
+      "loc": 369,
+      "purpose": "Maintenance script to refresh the NIFTY/Indian stock seed list."
+    }
+  ],
+  "edges": [
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/admin.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/ai.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/auth.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/backtest.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/graph.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/insights.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/orders.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/portfolio.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/stocks.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/__init__.py",
+      "to": "backend/app/api/watchlist.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/ai_decision.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/position.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/snapshot.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/models/watchlist.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/admin.py",
+      "to": "backend/app/schemas/admin.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/models/ai_decision.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/services/agentmemory.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/services/ai_config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/services/ai_trader.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/services/multi_agent.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/ai.py",
+      "to": "backend/app/utils/time.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/schemas/auth.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/services/auth_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/auth.py",
+      "to": "backend/app/utils/time.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/backtest.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/backtest.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/backtest.py",
+      "to": "backend/app/services/backtest.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/deps.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/deps.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/deps.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/deps.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/deps.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/deps.py",
+      "to": "backend/app/services/auth_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/graph.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/graph.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/graph.py",
+      "to": "backend/app/services/stock_graph.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/insights.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/insights.py",
+      "to": "backend/app/schemas/insights.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/insights.py",
+      "to": "backend/app/services/insights_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/orders.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/orders.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/orders.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/orders.py",
+      "to": "backend/app/schemas/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/orders.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/orders.py",
+      "to": "backend/app/utils/time.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/models/snapshot.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/providers/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/schemas/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/schemas/portfolio.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/services/portfolio_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/portfolio.py",
+      "to": "backend/app/utils/time.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/jobs/scheduler.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/models/watchlist.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/schemas/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/services/history_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/stocks.py",
+      "to": "backend/app/services/stock_onboard.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/api/deps.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/api/stocks.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/models/watchlist.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/schemas/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/schemas/watchlist.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/api/watchlist.py",
+      "to": "backend/app/utils/time.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/db.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/db_migrate.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/providers/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/ai_auto_trader.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/history_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/order_engine.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/snapshot_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/jobs/scheduler.py",
+      "to": "backend/app/services/square_off.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/api/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/db_migrate.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/jobs/scheduler.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/seed/seeder.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/main.py",
+      "to": "backend/app/services/square_off.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/ai_decision.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/base.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/holiday.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/position.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/snapshot.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/__init__.py",
+      "to": "backend/app/models/watchlist.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/account.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/ai_decision.py",
+      "to": "backend/app/models/base.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/app_state.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/base.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/holding.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/holiday.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/order.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/position.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/snapshot.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/stock.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/trade.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/user.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/wallet.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/models/watchlist.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/providers/__init__.py",
+      "to": "backend/app/providers/base.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/providers/__init__.py",
+      "to": "backend/app/providers/replay_provider.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/providers/__init__.py",
+      "to": "backend/app/providers/yfinance_provider.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/providers/yfinance_provider.py",
+      "to": "backend/app/providers/base.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/schemas/watchlist.py",
+      "to": "backend/app/schemas/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/seed/seeder.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/seed/seeder.py",
+      "to": "backend/app/models/holiday.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/seed/seeder.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_auto_trader.py",
+      "to": "backend/app/models/ai_decision.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_auto_trader.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_auto_trader.py",
+      "to": "backend/app/services/ai_config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_auto_trader.py",
+      "to": "backend/app/services/ai_trader.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_auto_trader.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_config.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_config.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/models/ai_decision.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/schemas/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/services/agentmemory.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/services/ai_config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/ai_trader.py",
+      "to": "backend/app/services/stock_graph.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/auth_service.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/backtest.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/backtest.py",
+      "to": "backend/app/providers/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/backtest.py",
+      "to": "backend/app/services/history_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/backtest.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/charges.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/models/position.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/services/charges.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/execution_service.py",
+      "to": "backend/app/services/trading_lock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/history_service.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/history_service.py",
+      "to": "backend/app/providers/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/history_service.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/insights_service.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/insights_service.py",
+      "to": "backend/app/schemas/insights.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/market_clock.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/market_clock.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/market_clock.py",
+      "to": "backend/app/models/holiday.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/models/ai_decision.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/services/agentmemory.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/services/ai_config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/services/ai_trader.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/multi_agent.py",
+      "to": "backend/app/services/stock_graph.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_engine.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_engine.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_engine.py",
+      "to": "backend/app/services/execution_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_engine.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_engine.py",
+      "to": "backend/app/services/trading_lock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/schemas/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/services/charges.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/services/execution_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/order_service.py",
+      "to": "backend/app/services/trading_lock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/models/holding.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/models/position.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/schemas/portfolio.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/portfolio_service.py",
+      "to": "backend/app/utils/time.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/snapshot_service.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/snapshot_service.py",
+      "to": "backend/app/models/snapshot.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/snapshot_service.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/snapshot_service.py",
+      "to": "backend/app/services/portfolio_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/models/position.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/services/execution_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/square_off.py",
+      "to": "backend/app/services/trading_lock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/stock_graph.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/stock_onboard.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/stock_onboard.py",
+      "to": "backend/app/providers/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/app/services/stock_onboard.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/schemas/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/services/history_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_history_and_expiry.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_simulation.py",
+      "to": "backend/app/main.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/api/ai.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/db.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/account.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/app_state.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/position.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/stock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/trade.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/user.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/models/wallet.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/providers/__init__.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/schemas/order.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/ai_config.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/auth_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/backtest.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/charges.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/execution_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/market_clock.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/order_engine.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/order_service.py",
+      "type": "imports"
+    },
+    {
+      "from": "backend/tests/test_trading_safety.py",
+      "to": "backend/app/services/square_off.py",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/components/layout/Layout.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/AITrader.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Backtest.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Dashboard.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Insights.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/KnowledgeGraph.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Orders.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Portfolio.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Settings.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/StockDetail.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/StocksScreener.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/TradePage.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/pages/Watchlist.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/App.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/charts/StockAreaChart.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Layout.tsx",
+      "to": "frontend/src/components/layout/Sidebar.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Layout.tsx",
+      "to": "frontend/src/components/layout/TickerBar.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Layout.tsx",
+      "to": "frontend/src/components/layout/Topbar.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Sidebar.tsx",
+      "to": "frontend/src/components/common/SMLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/TickerBar.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Topbar.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Topbar.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Topbar.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Topbar.tsx",
+      "to": "frontend/src/store/useNotificationStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/layout/Topbar.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/OrderModal.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/OrderModal.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/OrderModal.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/OrderModal.tsx",
+      "to": "frontend/src/store/useNotificationStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/OrderModal.tsx",
+      "to": "frontend/src/utils/charges.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "to": "frontend/src/store/useNotificationStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/main.tsx",
+      "to": "frontend/src/App.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/main.tsx",
+      "to": "frontend/src/index.css",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/AITrader.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/AITrader.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Backtest.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Dashboard.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Dashboard.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Dashboard.tsx",
+      "to": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Dashboard.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Dashboard.tsx",
+      "to": "frontend/src/utils/format.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Insights.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/KnowledgeGraph.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Login.tsx",
+      "to": "frontend/src/components/common/SMLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Login.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Orders.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Orders.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Portfolio.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Portfolio.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Portfolio.tsx",
+      "to": "frontend/src/components/trading/OrderModal.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Portfolio.tsx",
+      "to": "frontend/src/components/trading/SellConfirmationModal.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Portfolio.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Portfolio.tsx",
+      "to": "frontend/src/utils/format.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Settings.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Settings.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StockDetail.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StockDetail.tsx",
+      "to": "frontend/src/components/charts/StockAreaChart.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StockDetail.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StockDetail.tsx",
+      "to": "frontend/src/components/trading/OrderModal.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StockDetail.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StocksScreener.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StocksScreener.tsx",
+      "to": "frontend/src/components/common/CompanyLogo.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StocksScreener.tsx",
+      "to": "frontend/src/components/trading/OrderModal.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StocksScreener.tsx",
+      "to": "frontend/src/utils/datetime.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/StocksScreener.tsx",
+      "to": "frontend/src/utils/format.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/TradePage.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/TradePage.tsx",
+      "to": "frontend/src/store/useAuthStore.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/TradePage.tsx",
+      "to": "frontend/src/utils/charges.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/TradePage.tsx",
+      "to": "frontend/src/utils/format.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Watchlist.tsx",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/pages/Watchlist.tsx",
+      "to": "frontend/src/components/trading/OrderModal.tsx",
+      "type": "imports"
+    },
+    {
+      "from": "frontend/src/store/useAuthStore.ts",
+      "to": "frontend/src/api/client.ts",
+      "type": "imports"
+    }
+  ],
+  "fingerprint": "c78d4ec7889c08ea"
+}

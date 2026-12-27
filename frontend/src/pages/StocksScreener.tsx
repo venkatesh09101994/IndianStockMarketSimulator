@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Bookmark, BookmarkCheck } from 'lucide-react';
+import { Search, Bookmark, BookmarkCheck, AlertCircle } from 'lucide-react';
 import api from '../api/client';
 import { OrderModal } from '../components/trading/OrderModal';
 import { CompanyLogo } from '../components/common/CompanyLogo';
 import { formatISTTime, parseBackendDate, timeAgo } from '../utils/datetime';
+import { formatINR, formatNumberIN } from '../utils/format';
 
 const SCR_CACHE = { search: '', selectedSector: 'All', sortKey: 'change' };
 export const StocksScreener: React.FC = () => {
@@ -17,6 +18,8 @@ export const StocksScreener: React.FC = () => {
   const [onlineResults, setOnlineResults] = useState<any[]>([]);
   const [onlineLoading, setOnlineLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const sectors = [
     'All',
@@ -35,6 +38,7 @@ export const StocksScreener: React.FC = () => {
     try {
       const res = await api.get(`/stocks?search=${encodeURIComponent(search)}&sector=${encodeURIComponent(selectedSector)}&sort=${sortKey}`);
       setStocks(res.data);
+      setLoadError(null);
 
       const times: Date[] = (res.data || [])
         .map((s: any) => parseBackendDate(s?.quote?.updated_at))
@@ -45,15 +49,22 @@ export const StocksScreener: React.FC = () => {
       }
     } catch (e) {
       console.error(e);
+      setLoadError('Could not load stocks right now.');
+    } finally {
+      setInitialLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchStocks();
+    // Debounce typing so each keystroke does not fire a request.
+    const timer = setTimeout(() => { fetchStocks(); }, 300);
     const interval = setInterval(() => {
       fetchStocks();
     }, 60000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [search, selectedSector, sortKey]);
 
   useEffect(() => {
@@ -162,6 +173,13 @@ export const StocksScreener: React.FC = () => {
         </div>
       </div>
 
+      {loadError && (
+        <div role="alert" className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{loadError}</span>
+        </div>
+      )}
+
       {/* Stocks Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
@@ -179,17 +197,21 @@ export const StocksScreener: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {stocks.map((s) => {
+              {initialLoading && stocks.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400 font-semibold">
+                    Loading stocks…
+                  </td>
+                </tr>
+              ) : stocks.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400 font-semibold">
+                    No stocks match your search.
+                  </td>
+                </tr>
+              ) : stocks.map((s) => {
                 const q = s.quote;
-                const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 2,
-    }).format(val);
-  };
-
-  return (
+                return (
                   <tr
                     key={s.symbol}
                     onClick={() => navigate(`/stock/${s.symbol}`)}
@@ -220,7 +242,7 @@ export const StocksScreener: React.FC = () => {
                     </td>
                     <td className="py-3.5 text-slate-500 font-medium">{s.sector || 'N/A'}</td>
                     <td className="py-3.5 font-bold text-slate-900">
-                      {q ? formatCurrency(q.price) : '—'}
+                      {q ? formatINR(q.price) : '—'}
                     </td>
                     <td className="py-3.5">
                       {q ? (
@@ -234,22 +256,24 @@ export const StocksScreener: React.FC = () => {
                           {q.day_change_pct >= 0 ? '+' : ''}{q.day_change_pct.toFixed(2)}%
                         </span>
                       ) : (
-                        <span className="text-slate-400">0.00%</span>
+                        <span className="text-slate-400">—</span>
                       )}
                     </td>
                     <td className="py-3.5 text-slate-700 font-semibold">
-                      {s.market_cap ? `₹${Number(s.market_cap).toLocaleString('en-IN')} Cr` : '—'}
+                      {s.market_cap ? `₹${formatNumberIN(s.market_cap)} Cr` : '—'}
                     </td>
                     <td className="py-3.5 text-slate-500 font-medium">
-                      {q ? q.volume.toLocaleString() : '—'}
+                      {q ? formatNumberIN(q.volume) : '—'}
                     </td>
                     <td className="py-3.5 pr-6 text-right">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          setOrderStock(s);
+                          if (s.quote?.price) setOrderStock(s);
                         }}
-                        className="px-4 py-1.5 rounded-xl bg-zinc-900 hover:bg-black text-white shadow-sm font-bold text-xs transition-all"
+                        disabled={!s.quote?.price}
+                        title={s.quote?.price ? 'Trade' : 'Quote unavailable'}
+                        className="px-4 py-1.5 rounded-xl bg-zinc-900 hover:bg-black text-white shadow-sm font-bold text-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Trade
                       </button>
@@ -262,9 +286,10 @@ export const StocksScreener: React.FC = () => {
         </div>
       </div>
 
-      {onlineResults.length > 0 && (
+      {(onlineLoading || onlineResults.length > 0) && (
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
           <h3 className="font-bold text-sm text-slate-900">Online results (Yahoo Finance)</h3>
+          {onlineLoading && <p className="text-xs text-slate-400">Searching...</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {onlineResults.map((r) => (
               <div key={r.yf_symbol} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
@@ -291,18 +316,17 @@ export const StocksScreener: React.FC = () => {
               </div>
             ))}
           </div>
-          {onlineLoading && <p className="text-xs text-slate-400">Searching...</p>}
         </div>
       )}
 
-      {orderStock && (
+      {orderStock && orderStock.quote?.price && (
         <OrderModal
           isOpen={!!orderStock}
           onClose={() => setOrderStock(null)}
           stock={{
             symbol: orderStock.symbol,
             company_name: orderStock.company_name,
-            price: orderStock.quote?.price || 2500,
+            price: orderStock.quote.price,
           }}
           onOrderSuccess={fetchStocks}
         />

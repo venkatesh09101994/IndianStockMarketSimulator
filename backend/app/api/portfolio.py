@@ -1,7 +1,7 @@
 from typing import List
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 import csv, io
 from app.api.deps import get_db, get_current_user
 from app.models.user import User
@@ -36,7 +36,9 @@ def positions(db: Session = Depends(get_db), current_user: User = Depends(get_cu
 
 @router.get('/trades', response_model=List[TradeOut])
 def trades(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    user_trades = db.query(Trade).filter(Trade.user_id == current_user.id).order_by(Trade.id.desc()).all()
+    user_trades = db.query(Trade).options(joinedload(Trade.stock)).filter(
+        Trade.user_id == current_user.id
+    ).order_by(Trade.id.desc()).all()
     return [
         TradeOut(
             id=t.id,
@@ -95,7 +97,9 @@ def wallet_history(db: Session = Depends(get_db), current_user: User = Depends(g
 
 @router.get('/export/trades')
 def export_trades(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    trades = db.query(Trade).filter(Trade.user_id == current_user.id).order_by(Trade.id.desc()).all()
+    trades = db.query(Trade).options(joinedload(Trade.stock)).filter(
+        Trade.user_id == current_user.id
+    ).order_by(Trade.id.desc()).all()
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(['id', 'order_id', 'symbol', 'side', 'product_type', 'quantity', 'price', 'total_value', 'charges', 'realized_pnl', 'reason', 'executed_at'])
@@ -112,7 +116,7 @@ def export_trades(db: Session = Depends(get_db), current_user: User = Depends(ge
 @router.get('/export/holdings')
 def export_holdings(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     from app.models.holding import Holding as H
-    holdings = db.query(H).filter(H.user_id == current_user.id).all()
+    holdings = db.query(H).options(joinedload(H.stock)).filter(H.user_id == current_user.id).all()
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(['symbol', 'company_name', 'quantity', 'avg_buy_price', 'sector'])

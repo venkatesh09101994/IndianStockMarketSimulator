@@ -3,10 +3,13 @@ import math
 from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 from app.models.stock import Stock, PriceHistory
+from app.services.history_service import upsert_history
 
 
 def _sma(vals: List[float], n: int) -> List[float]:
     out = [float('nan')] * len(vals)
+    if n < 1:
+        return out
     for i in range(n - 1, len(vals)):
         out[i] = sum(vals[i - n + 1:i + 1]) / n
     return out
@@ -49,21 +52,9 @@ def run_backtest(db: Session, symbol: str, strategy: str, params: Dict[str, Any]
             from app.services.market_clock import is_replay_mode
             provider = get_active_provider(is_replay_mode(db))
             hist = provider.get_history(stock.yf_symbol, interval='1d', period='2y') or []
-            existing_ts = {c.ts for c in candles}
-            for c in hist:
-                if c['ts'] in existing_ts:
-                    continue
-                db.add(PriceHistory(
-                    stock_id=stock.id,
-                    interval='1d',
-                    ts=c['ts'],
-                    open=c['open'],
-                    high=c['high'],
-                    low=c['low'],
-                    close=c['close'],
-                    volume=c['volume'],
-                ))
-            db.commit()
+            # Normalise timestamps and update existing rows instead of inserting
+            # duplicates (provider timestamps are tz-aware, stored ones naive).
+            upsert_history(db, stock.id, '1d', hist)
             candles = db.query(PriceHistory).filter(
                 PriceHistory.stock_id == stock.id,
                 PriceHistory.interval == '1d',
@@ -85,10 +76,18 @@ def run_backtest(db: Session, symbol: str, strategy: str, params: Dict[str, Any]
 
     strategy = (strategy or 'buy_hold').lower()
     n = len(closes)
-    fast = int(params.get('fast', 10))
-    slow = int(params.get('slow', 30))
-    rsi_buy = float(params.get('rsi_buy', 30))
-    rsi_sell = float(params.get('rsi_sell', 70))
+    params = params or {}
+    try:
+        fast = int(params.get('fast', 10))
+        slow = int(params.get('slow', 30))
+        rsi_buy = float(params.get('rsi_buy', 30))
+        rsi_sell = float(params.get('rsi_sell', 70))
+    except (TypeError, ValueError):
+        return {'error': 'Invalid strategy parameters: fast/slow must be integers and rsi thresholds numbers.'}
+    if strategy == 'sma_crossover' and (fast < 1 or slow < 1 or fast >= slow):
+        return {'error': 'SMA periods must be positive and fast must be less than slow.'}
+    if strategy == 'rsi' and not (0 <= rsi_buy <= 100 and 0 <= rsi_sell <= 100):
+        return {'error': 'RSI thresholds must be between 0 and 100.'}
 
     # signals: 1 buy, -1 sell, 0 hold
     signals = [0] * n

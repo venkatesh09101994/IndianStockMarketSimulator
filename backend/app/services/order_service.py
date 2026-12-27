@@ -13,6 +13,7 @@ from app.services.market_clock import (
 )
 from app.services.execution_service import execute_order
 from app.services.charges import compute_charges
+from app.services.trading_lock import synchronized
 
 
 def _next_market_close_utc() -> datetime:
@@ -31,6 +32,7 @@ def _expiry_for(validity: str) -> datetime:
         return (datetime.now(timezone.utc) + timedelta(days=365)).replace(tzinfo=None)
     return _next_market_close_utc()
 
+@synchronized
 def place_order(db: Session, user_id: int, order_in: OrderCreate) -> Order:
     stock = db.query(Stock).filter(Stock.symbol == order_in.symbol, Stock.is_active == True).first()
     if not stock:
@@ -173,12 +175,24 @@ def place_order(db: Session, user_id: int, order_in: OrderCreate) -> Order:
     db.refresh(order)
     return order
 
+@synchronized
 def cancel_order(db: Session, user_id: int, order_id: int) -> Order:
     order = db.query(Order).filter(Order.id == order_id, Order.user_id == user_id).first()
     if not order:
         raise ValueError('Order not found')
     if order.status != 'PENDING':
         raise ValueError(f'Cannot cancel order with status {order.status}')
+
+    # Atomically move PENDING -> CANCELLED. If another worker claimed or
+    # expired the order first, the conditional UPDATE affects no rows.
+    claimed = (
+        db.query(Order)
+        .filter(Order.id == order_id, Order.user_id == user_id, Order.status == 'PENDING')
+        .update({Order.status: 'CANCELLED'}, synchronize_session=False)
+    )
+    if not claimed:
+        db.rollback()
+        raise ValueError('Order is no longer pending')
 
     if order.blocked_amount > 0:
         account = db.query(Account).filter(Account.user_id == user_id).first()
@@ -200,6 +214,32 @@ def cancel_order(db: Session, user_id: int, order_id: int) -> Order:
     return order
 
 
+@synchronized
+def reject_pending_order(db: Session, order_id: int, reason: str) -> bool:
+    """Reject a still-pending order and release any cash it is holding."""
+    order = db.query(Order).filter(Order.id == order_id, Order.status == 'PENDING').first()
+    if not order:
+        return False
+    if order.blocked_amount and order.blocked_amount > 0:
+        account = db.query(Account).filter(Account.user_id == order.user_id).first()
+        if account:
+            account.cash_balance += order.blocked_amount
+            db.add(WalletTransaction(
+                user_id=order.user_id,
+                type='ORDER_RELEASE',
+                amount=order.blocked_amount,
+                balance_after=account.cash_balance,
+                ref_order_id=order.id,
+                note=f'Released blocked funds: order #{order.id} rejected',
+            ))
+        order.blocked_amount = 0
+    order.status = 'REJECTED'
+    order.reject_reason = (reason or 'Rejected')[:255]
+    db.commit()
+    return True
+
+
+@synchronized
 def expire_pending_orders(db: Session, now: datetime | None = None) -> int:
     """Expire DAY/GTT orders whose deadline has passed and release their cash.
 

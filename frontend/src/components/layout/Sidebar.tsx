@@ -53,9 +53,12 @@ export const Sidebar: React.FC = () => {
             <NavLink
               key={item.to}
               to={item.to}
-              title=""
+              aria-label={item.label}
+              title={item.label}
               onMouseEnter={() => setHovered(item.to)}
               onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered(item.to)}
+              onBlur={() => setHovered(null)}
               onClick={() => setHovered(null)}
               className={`w-11 h-11 rounded-xl flex items-center justify-center transition-all group relative ${
                 isActive
@@ -65,7 +68,10 @@ export const Sidebar: React.FC = () => {
             >
               <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
               {hovered === item.to && (
-                <span className="absolute left-16 bg-zinc-900 text-white text-xs px-2.5 py-1 rounded-md whitespace-nowrap shadow-xl z-50">
+                <span
+                  role="tooltip"
+                  className="absolute left-16 bg-zinc-900 text-white text-xs px-2.5 py-1 rounded-md whitespace-nowrap shadow-xl z-50"
+                >
                   {item.label}
                 </span>
               )}
